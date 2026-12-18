@@ -25,6 +25,37 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
     body { background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 90px; box-shadow: 0 0 40px rgba(0,0,0,0.08); }
 
+    /* Splash & Auth Gate */
+    #splashScreen {
+      position: fixed; inset: 0; z-index: 300;
+      background: linear-gradient(135deg, #1e1b4b, #4f46e5, #7c3aed);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.35s ease;
+    }
+    #splashScreen.hide { opacity: 0; pointer-events: none; }
+    .splash-logo {
+      width: 88px; height: 88px; border-radius: 26px; background: rgba(255,255,255,0.16);
+      border: 2px solid rgba(255,255,255,0.35); display: grid; place-items: center;
+      font-size: 36px; font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+    .loader-ring {
+      width: 34px; height: 34px; border: 4px solid rgba(255,255,255,0.25);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #authGate {
+      position: fixed; inset: 0; z-index: 250; background: var(--bg);
+      display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto;
+    }
+    #authGate.open { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 24px;
+      padding: 22px; box-shadow: 0 16px 40px rgba(15,23,42,0.12); border: 1px solid var(--border);
+    }
+    .auth-head { text-align: center; margin-bottom: 18px; }
+    .auth-head .splash-logo { width: 64px; height: 64px; font-size: 26px; margin: 0 auto 10px; color: #fff; background: linear-gradient(135deg,#4f46e5,#7c3aed); border: none; }
+
     .topbar {
       position: sticky; top: 0; z-index: 50;
       background: rgba(255,255,255,0.94); backdrop-filter: blur(12px);
@@ -191,7 +222,7 @@
     .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 100;
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 260;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -201,13 +232,57 @@
 
     .admin-cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .toast {
-      position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 200;
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 400;
       background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
       font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
     }
   </style>
 </head>
 <body>
+
+  <!-- 1. SPLASH & LOADING SCREEN -->
+  <div id="splashScreen">
+    <div class="splash-logo">KB</div>
+    <h1 style="font-size:26px; font-weight:700;">খেলো বাংলাদেশ</h1>
+    <div class="loader-ring"></div>
+    <small style="opacity:0.85;">লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</small>
+  </div>
+
+  <!-- 2. ENTRY AUTH GATE (LOGIN / SIGN UP BEFORE ENTERING SITE) -->
+  <div id="authGate">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="splash-logo">KB</div>
+        <h2 style="font-size:22px; color:var(--primary-dark);">খেলো বাংলাদেশ</h2>
+        <p style="font-size:13px; color:var(--muted);">অ্যাকাউন্টে প্রবেশ করুন অথবা নতুন অ্যাকাউন্ট খুলুন</p>
+      </div>
+
+      <div class="pill-tabs">
+        <button id="authTabLogin" class="pill-tab active" onclick="setAuthMode('login')">লগইন</button>
+        <button id="authTabSignup" class="pill-tab" onclick="setAuthMode('signup')">সাইন আপ</button>
+      </div>
+
+      <div id="authLoginBox">
+        <div class="form-group">
+          <label>ফোন নম্বর / ইউজারনেম / অ্যাডমিন জিমেইল</label>
+          <input id="gateLoginId" class="form-control" placeholder="017... অথবা mrajuan203@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>পাসওয়ার্ড</label>
+          <input id="gateLoginPass" class="form-control" type="password" placeholder="পাসওয়ার্ড লিখুন" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="gateLogin()">প্রবেশ করুন</button>
+      </div>
+
+      <div id="authSignupBox" style="display:none;">
+        <div class="form-group"><label>আপনার নাম</label><input id="gateName" class="form-control" placeholder="নাম লিখুন" /></div>
+        <div class="form-group"><label>ইউজারনেম</label><input id="gateUsername" class="form-control" placeholder="যেমন: tamim" /></div>
+        <div class="form-group"><label>ফোন নম্বর</label><input id="gatePhone" class="form-control" placeholder="01XXXXXXXXX" /></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><input id="gatePass" class="form-control" type="password" placeholder="কমপক্ষে ৪ অক্ষর" /></div>
+        <button class="btn btn-success btn-full" onclick="gateSignup()">অ্যাকাউন্ট খুলে প্রবেশ করুন</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast"></div>
 
@@ -252,15 +327,9 @@
       <div class="wallet-bal-label">মোট ব্যালেন্স</div>
       <div class="wallet-bal-val">৳ <span id="walletBalanceVal">0.00</span></div>
       <div class="wallet-btn-grid">
-        <button class="wallet-action-btn" onclick="openDepositModal()">
-          <span style="font-size:20px;">＋</span><span>ডিপোজিট</span>
-        </button>
-        <button class="wallet-action-btn" onclick="openWithdrawModal()">
-          <span style="font-size:20px;">－</span><span>উইথড্র</span>
-        </button>
-        <button class="wallet-action-btn" onclick="switchTab('share')">
-          <span style="font-size:20px;">⇄</span><span>শেয়ার</span>
-        </button>
+        <button class="wallet-action-btn" onclick="openDepositModal()"><span style="font-size:20px;">＋</span><span>ডিপোজিট</span></button>
+        <button class="wallet-action-btn" onclick="openWithdrawModal()"><span style="font-size:20px;">－</span><span>উইথড্র</span></button>
+        <button class="wallet-action-btn" onclick="switchTab('share')"><span style="font-size:20px;">⇄</span><span>শেয়ার</span></button>
       </div>
     </div>
     <div class="only-nagad-banner">ONLY NAGAD</div>
@@ -320,7 +389,7 @@
     <div id="resultsList"></div>
   </section>
 
-  <!-- PROFILE -->
+  <!-- PROFILE (NO LOGIN/SIGNUP BUTTON HERE) -->
   <section id="page-profile" class="page">
     <h2 class="section-title">প্রোফাইল</h2>
     <div class="profile-card">
@@ -358,13 +427,13 @@
       </div>
     </div>
 
-    <button class="btn btn-primary btn-full" onclick="openAuthModal()">লগইন / সাইনআপ</button>
+    <button class="btn btn-danger btn-full" onclick="logoutToGate()">লগআউট</button>
   </section>
 
-  <!-- ADMIN (ONLY VIA LOGIN WITH ADMIN GMAIL) -->
+  <!-- ADMIN -->
   <section id="page-admin" class="page">
     <div class="page-header">
-      <button class="back-btn" onclick="logoutAdminToUser()">←</button>
+      <button class="back-btn" onclick="logoutToGate()">←</button>
       <div>
         <h2 style="font-size:19px;">অ্যাডমিন প্যানেল</h2>
         <small style="color:var(--muted);">mrajuan203@gmail.com</small>
@@ -391,22 +460,14 @@
 
     <div class="card">
       <h3 style="margin-bottom:10px;">🏆 বিজয়ীর অ্যাকাউন্টে টাকা যোগ করুন</h3>
-      <div class="form-group">
-        <label>বিজয়ী ইউজারের UID</label>
-        <input id="winUidInput" class="form-control" placeholder="যেমন: KB-1001" />
-      </div>
-      <div class="form-group">
-        <label>প্রাইজ মানি (৳)</label>
-        <input id="winAmountInput" class="form-control" type="number" min="1" value="100" />
-      </div>
+      <div class="form-group"><label>বিজয়ী ইউজারের UID</label><input id="winUidInput" class="form-control" placeholder="যেমন: KB-1001" /></div>
+      <div class="form-group"><label>প্রাইজ মানি (৳)</label><input id="winAmountInput" class="form-control" type="number" min="1" value="100" /></div>
       <button class="btn btn-success btn-full" onclick="creditWinnerPrize()">বিজয়ীকে টাকা দিন ও WIN বাড়ান</button>
     </div>
 
     <div class="card">
       <h3 style="margin-bottom:10px;">📢 Announcement (ঘোষণা)</h3>
-      <div class="form-group">
-        <textarea id="adminAnnInput" class="form-control" rows="2" placeholder="নতুন ঘোষণা লিখুন..."></textarea>
-      </div>
+      <div class="form-group"><textarea id="adminAnnInput" class="form-control" rows="2" placeholder="নতুন ঘোষণা লিখুন..."></textarea></div>
       <button class="btn btn-primary btn-full" onclick="saveAnnouncement()">ঘোষণা পাবলিশ করুন</button>
     </div>
 
@@ -504,8 +565,75 @@
     }
 
     function getCurrentUser() {
-      const savedUid = localStorage.getItem(SESSION_KEY) || 'KB-1001';
-      return db.users.find(u => u.uid === savedUid) || db.users[0];
+      const savedUid = localStorage.getItem(SESSION_KEY);
+      if (!savedUid) return null;
+      return db.users.find(u => u.uid === savedUid) || null;
+    }
+
+    function setAuthMode(mode) {
+      document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('authTabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('authLoginBox').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('authSignupBox').style.display = mode === 'signup' ? 'block' : 'none';
+    }
+
+    function syncAuthGate() {
+      const gate = document.getElementById('authGate');
+      const user = getCurrentUser();
+      if (!isAdminLoggedIn && !user) {
+        gate.classList.add('open');
+      } else {
+        gate.classList.remove('open');
+      }
+    }
+
+    function gateLogin() {
+      const id = document.getElementById('gateLoginId').value.trim().toLowerCase();
+      const pass = document.getElementById('gateLoginPass').value.trim();
+
+      if (id === ADMIN_EMAIL.toLowerCase() && pass === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        syncAuthGate();
+        switchTab('admin');
+        showToast('অ্যাডমিন প্যানেলে স্বাগতম!');
+        return;
+      }
+
+      const u = db.users.find(x => (x.phone === id || x.username.toLowerCase() === id) && x.password === pass);
+      if (!u) return showToast('ভুল তথ্য বা পাসওয়ার্ড!');
+      isAdminLoggedIn = false;
+      localStorage.setItem(SESSION_KEY, u.uid);
+      syncAuthGate();
+      renderAll();
+      switchTab('home');
+      showToast(`স্বাগতম, ${u.name}!`);
+    }
+
+    function gateSignup() {
+      const name = document.getElementById('gateName').value.trim();
+      const username = document.getElementById('gateUsername').value.trim().toLowerCase();
+      const phone = document.getElementById('gatePhone').value.trim();
+      const password = document.getElementById('gatePass').value.trim();
+      if (!name || !username || !phone || !password) return showToast('সব তথ্য পূরণ করুন!');
+      if (password.length < 4) return showToast('কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!');
+      if (db.users.some(x => x.username === username || x.phone === phone)) return showToast('এই ইউজারনেম বা নম্বর আগেই ব্যবহৃত হয়েছে!');
+      const newUid = 'KB-' + Math.floor(1000 + Math.random() * 8999);
+      db.users.push({ uid: newUid, name, username, phone, password, balance: 0, matchesPlayed: 0, wins: 0, joinedMatches: [] });
+      localStorage.setItem(SESSION_KEY, newUid);
+      isAdminLoggedIn = false;
+      saveDB();
+      syncAuthGate();
+      renderAll();
+      switchTab('home');
+      showToast(`অ্যাকাউন্ট তৈরি হয়েছে! UID: ${newUid}`);
+    }
+
+    function logoutToGate() {
+      isAdminLoggedIn = false;
+      localStorage.removeItem(SESSION_KEY);
+      setAuthMode('login');
+      syncAuthGate();
+      showToast('লগআউট সম্পন্ন হয়েছে।');
     }
 
     function showToast(msg) {
@@ -518,7 +646,7 @@
 
     function switchTab(tab) {
       if (tab === 'admin' && !isAdminLoggedIn) {
-        openAuthModal();
+        syncAuthGate();
         return;
       }
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -529,12 +657,6 @@
       if (tab === 'results') renderResults();
       if (tab === 'admin') renderAdmin();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function logoutAdminToUser() {
-      isAdminLoggedIn = false;
-      switchTab('profile');
-      showToast('অ্যাডমিন সেশন বন্ধ হয়েছে।');
     }
 
     function renderCategories() {
@@ -564,6 +686,7 @@
       document.getElementById('matchesPageTitle').innerText = cat ? `${cat.bn} (${cat.name})` : 'সকল ম্যাচসমূহ';
       document.getElementById('matchesCountText').innerText = `${list.length}টি ম্যাচ পাওয়া গেছে`;
       const user = getCurrentUser();
+      const uid = user ? user.uid : '';
 
       if (!list.length) {
         document.getElementById('matchesList').innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">এই ক্যাটাগরিতে এখনো কোনো ম্যাচ যুক্ত করা হয়নি।</div>`;
@@ -575,7 +698,7 @@
         const filled = players.length;
         const pct = Math.min(100, Math.round((filled / m.maxPlayers) * 100));
         const isFull = filled >= m.maxPlayers;
-        const isJoined = players.includes(user.uid);
+        const isJoined = uid && players.includes(uid);
         return `
           <div class="match-card">
             <div class="match-cover">
@@ -623,8 +746,9 @@
     }
 
     function joinMatch(id) {
-      const m = db.matches.find(x => x.id === id);
       const user = getCurrentUser();
+      if (!user) return syncAuthGate();
+      const m = db.matches.find(x => x.id === id);
       m.players = normalizeArray(m.players);
       user.joinedMatches = normalizeArray(user.joinedMatches);
       db.joinedEntries = normalizeArray(db.joinedEntries);
@@ -640,10 +764,7 @@
 
       db.joinedEntries.unshift({
         entryId: 'JE' + Date.now().toString().slice(-6),
-        matchId: m.id,
-        matchTitle: m.title,
-        uid: user.uid,
-        name: user.name,
+        matchId: m.id, matchTitle: m.title, uid: user.uid, name: user.name,
         joinedAt: new Date().toLocaleString('bn-BD')
       });
 
@@ -660,6 +781,7 @@
 
     function renderWallet() {
       const user = getCurrentUser();
+      if (!user) return;
       document.getElementById('walletBalanceVal').innerText = Number(user.balance || 0).toFixed(2);
       document.getElementById('shareAvailBal').innerText = Number(user.balance || 0).toFixed(2);
       const myTx = db.transactions.filter(t => t.uid === user.uid);
@@ -686,10 +808,7 @@
       openModal('ডিপোজিট (Only Nagad)', `
         <div class="only-nagad-banner">ONLY NAGAD</div>
         <div class="card" style="background:#fff1f2; border:1px solid #fecdd3; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <small>নগদ Send Money নম্বর</small>
-            <div style="font-size:20px; font-weight:700; color:var(--nagad);">${NAGAD_NUMBER}</div>
-          </div>
+          <div><small>নগদ Send Money নম্বর</small><div style="font-size:20px; font-weight:700; color:var(--nagad);">${NAGAD_NUMBER}</div></div>
           <button class="btn btn-nagad" onclick="navigator.clipboard.writeText('${NAGAD_NUMBER}'); showToast('নম্বর কপি হয়েছে!')">কপি</button>
         </div>
         <div class="form-group"><label>টাকার পরিমাণ (সর্বনিম্ন ১০০ ৳)</label><input id="depAmount" class="form-control" type="number" min="100" placeholder="১০০ বা তার বেশি" /></div>
@@ -700,12 +819,13 @@
     }
 
     function submitDeposit() {
+      const user = getCurrentUser();
+      if (!user) return syncAuthGate();
       const amount = Number(document.getElementById('depAmount').value);
       const number = document.getElementById('depNumber').value.trim();
       const trx = document.getElementById('depTrx').value.trim();
       if (amount < 100) return showToast('সর্বনিম্ন ডিপোজিট ১০০ টাকা!');
       if (!number || !trx) return showToast('নম্বর এবং TrxID দিন!');
-      const user = getCurrentUser();
       db.transactions.unshift({
         id: 'TX' + Date.now().toString().slice(-6),
         uid: user.uid, type: 'deposit', amount, method: 'Nagad',
@@ -724,9 +844,10 @@
     }
 
     function submitWithdraw() {
+      const user = getCurrentUser();
+      if (!user) return syncAuthGate();
       const amount = Number(document.getElementById('wdAmount').value);
       const number = document.getElementById('wdNumber').value.trim();
-      const user = getCurrentUser();
       if (amount < 100) return showToast('সর্বনিম্ন উইথড্র ১০০ টাকা!');
       if (!number) return showToast('আপনার নগদ নম্বর দিন!');
       if (user.balance < amount) return showToast('পর্যাপ্ত ব্যালেন্স নেই!');
@@ -745,9 +866,10 @@
     }
 
     function submitShareBalance() {
+      const sender = getCurrentUser();
+      if (!sender) return syncAuthGate();
       const targetUid = document.getElementById('shareRecipientUid').value.trim().toUpperCase();
       const amt = Number(document.getElementById('shareAmount').value);
-      const sender = getCurrentUser();
       if (!targetUid || amt <= 0) return showToast('প্রাপকের UID ও টাকার পরিমাণ সঠিকভাবে দিন!');
       const recipient = db.users.find(u => u.uid.toUpperCase() === targetUid);
       if (!recipient) return showToast('এই UID খুঁজে পাওয়া যায়নি!');
@@ -779,7 +901,7 @@
     function renderResults() {
       const q = (document.getElementById('resultSearch').value || '').toLowerCase();
       const user = getCurrentUser();
-      let list = currentResultTab === 'my'
+      let list = (currentResultTab === 'my' && user)
         ? db.matches.filter(m => normalizeArray(m.players).includes(user.uid))
         : db.matches;
       if (q) list = list.filter(m => m.id.toLowerCase().includes(q) || m.title.toLowerCase().includes(q));
@@ -802,6 +924,7 @@
 
     function renderProfile() {
       const user = getCurrentUser();
+      if (!user) return;
       document.getElementById('profileAvatar').innerText = (user.name || 'U').charAt(0).toUpperCase();
       document.getElementById('profileName').innerText = user.name;
       document.getElementById('profileUsername').innerText = '@' + user.username;
@@ -834,66 +957,9 @@
       showToast('সাইটের লিংক কপি হয়েছে!');
     }
 
-    function openAuthModal() {
-      openModal('লগইন / সাইনআপ', `
-        <div class="form-group">
-          <label>ফোন নম্বর / ইউজারনেম / অ্যাডমিন জিমেইল</label>
-          <input id="authLoginId" class="form-control" placeholder="017... অথবা mrajuan203@gmail.com" />
-        </div>
-        <div class="form-group">
-          <label>পাসওয়ার্ড</label>
-          <input id="authLoginPass" class="form-control" type="password" placeholder="পাসওয়ার্ড" />
-        </div>
-        <button class="btn btn-primary btn-full" style="margin-bottom:14px;" onclick="loginUser()">লগইন করুন</button>
-        <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="margin-bottom:8px;">নতুন অ্যাকাউন্ট খুলুন</h4>
-        <div class="form-group"><label>নাম</label><input id="regName" class="form-control" placeholder="আপনার নাম" /></div>
-        <div class="form-group"><label>ইউজারনেম</label><input id="regUsername" class="form-control" placeholder="যেমন: tamim" /></div>
-        <div class="form-group"><label>ফোন নম্বর</label><input id="regPhone" class="form-control" placeholder="01XXXXXXXXX" /></div>
-        <div class="form-group"><label>পাসওয়ার্ড</label><input id="regPass" class="form-control" type="password" placeholder="পাসওয়ার্ড" /></div>
-        <button class="btn btn-success btn-full" onclick="registerUser()">রেজিস্ট্রেশন করুন</button>
-      `);
-    }
-
-    function loginUser() {
-      const id = document.getElementById('authLoginId').value.trim().toLowerCase();
-      const pass = document.getElementById('authLoginPass').value.trim();
-
-      if (id === ADMIN_EMAIL.toLowerCase() && pass === ADMIN_PASS) {
-        isAdminLoggedIn = true;
-        closeModal();
-        switchTab('admin');
-        showToast('অ্যাডমিন প্যানেলে স্বাগতম!');
-        return;
-      }
-
-      const u = db.users.find(x => (x.phone === id || x.username.toLowerCase() === id) && x.password === pass);
-      if (!u) return showToast('ভুল তথ্য বা পাসওয়ার্ড!');
-      isAdminLoggedIn = false;
-      localStorage.setItem(SESSION_KEY, u.uid);
-      closeModal();
-      renderAll();
-      switchTab('profile');
-      showToast(`স্বাগতম, ${u.name}!`);
-    }
-
-    function registerUser() {
-      const name = document.getElementById('regName').value.trim();
-      const username = document.getElementById('regUsername').value.trim().toLowerCase();
-      const phone = document.getElementById('regPhone').value.trim();
-      const password = document.getElementById('regPass').value.trim();
-      if (!name || !username || !phone || !password) return showToast('সব তথ্য পূরণ করুন!');
-      if (db.users.some(x => x.username === username || x.phone === phone)) return showToast('এই ইউজারনেম বা নম্বর আগেই ব্যবহৃত হয়েছে!');
-      const newUid = 'KB-' + Math.floor(1000 + Math.random() * 8999);
-      db.users.push({ uid: newUid, name, username, phone, password, balance: 0, matchesPlayed: 0, wins: 0, joinedMatches: [] });
-      localStorage.setItem(SESSION_KEY, newUid);
-      isAdminLoggedIn = false;
-      saveDB(); closeModal(); renderAll();
-      showToast(`অ্যাকাউন্ট তৈরি হয়েছে! UID: ${newUid}`);
-    }
-
     function openEditInfoModal() {
       const user = getCurrentUser();
+      if (!user) return;
       openModal('তথ্য পরিবর্তন (Edit Info)', `
         <div class="form-group"><label>আপনার নাম</label><input id="editNameInput" class="form-control" value="${user.name}" /></div>
         <button class="btn btn-primary btn-full" onclick="saveEditInfo()">সেভ করুন</button>
@@ -1100,9 +1166,17 @@
       renderCategories();
       renderWallet();
       renderProfile();
+      syncAuthGate();
       if (document.getElementById('page-matches').classList.contains('active')) renderMatches();
       if (document.getElementById('page-results').classList.contains('active')) renderResults();
       if (document.getElementById('page-admin').classList.contains('active')) renderAdmin();
+    }
+
+    function finishSplash() {
+      const sp = document.getElementById('splashScreen');
+      sp.classList.add('hide');
+      setTimeout(() => sp.style.display = 'none', 360);
+      syncAuthGate();
     }
 
     DB_REF.on('value', (snap) => {
@@ -1123,8 +1197,10 @@
         DB_REF.set(db);
         renderAll();
       }
+      setTimeout(finishSplash, 900);
     }, () => {
       renderAll();
+      setTimeout(finishSplash, 900);
       showToast('Firebase Rules চেক করুন।');
     });
   </script>
