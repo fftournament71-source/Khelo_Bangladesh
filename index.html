@@ -12,7 +12,6 @@
       --primary: #4f46e5;
       --primary-dark: #3730a3;
       --primary-soft: #eef2ff;
-      --accent: #f59e0b;
       --nagad: #e11d48;
       --success: #10b981;
       --danger: #ef4444;
@@ -28,7 +27,7 @@
 
     .topbar {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(12px);
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid var(--border);
     }
@@ -40,7 +39,6 @@
       box-shadow: 0 4px 12px rgba(79,70,229,0.3);
     }
     .brand-name { font-size: 19px; font-weight: 700; color: var(--primary-dark); }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
       background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--primary); font-size: 18px;
@@ -66,10 +64,7 @@
       box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s; border: 1px solid var(--border);
     }
     .cat-card:active { transform: scale(0.97); }
-    .cat-banner {
-      height: 104px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
-      color: #fff; position: relative; overflow: hidden;
-    }
+    .cat-banner { height: 104px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
     .cat-badge { align-self: flex-start; font-size: 10px; font-weight: 700; background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 99px; }
     .cat-banner-title { font-size: 16px; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.45); line-height: 1.1; }
     .cat-label { padding: 12px 10px; text-align: center; font-weight: 700; font-size: 14px; color: var(--text); }
@@ -204,7 +199,7 @@
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .close-btn { border: none; background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
 
-    .admin-cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .admin-cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .toast {
       position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 200;
       background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
@@ -221,10 +216,7 @@
       <div class="brand-logo">KB</div>
       <div class="brand-name">খেলো বাংলাদেশ</div>
     </div>
-    <div class="top-actions">
-      <button class="icon-btn" title="অ্যাডমিন প্যানেল" onclick="openAdminGate()">🛡️</button>
-      <button class="icon-btn" title="প্রোফাইল" onclick="switchTab('profile')">👤</button>
-    </div>
+    <button class="icon-btn" title="প্রোফাইল" onclick="switchTab('profile')">👤</button>
   </header>
 
   <div id="announcementBar" class="announcement-bar">
@@ -281,7 +273,7 @@
     </div>
   </section>
 
-  <!-- SHARE BALANCE -->
+  <!-- SHARE BALANCE (ONLY UID) -->
   <section id="page-share" class="page">
     <div class="page-header">
       <button class="back-btn" onclick="switchTab('wallet')">←</button>
@@ -297,8 +289,8 @@
     <div class="card">
       <h3 style="margin-bottom:12px; font-size:17px;">ব্যালেন্স ট্রান্সফার করুন</h3>
       <div class="form-group">
-        <label>প্রাপকের ইউজারনেম অথবা UID দিন</label>
-        <input id="shareRecipient" class="form-control" type="text" placeholder="যেমন: sakib অথবা KB-1002" />
+        <label>প্রাপকের UID দিন</label>
+        <input id="shareRecipientUid" class="form-control" type="text" placeholder="যেমন: KB-1002" />
       </div>
       <div class="form-group">
         <label>টাকার পরিমাণ (৳)</label>
@@ -348,6 +340,15 @@
         <div><strong>৳<span id="statBalance">0</span></strong><span>ব্যালেন্স</span></div>
       </div>
     </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong>🔑 Room ID Pass</strong>
+        <span style="font-size:12px; color:var(--primary); font-weight:700;">অ্যাডমিন থেকে প্রাপ্ত</span>
+      </div>
+      <div id="profileRoomList"></div>
+    </div>
+
     <div class="card">
       <strong style="display:block; margin-bottom:6px;">🔗 সাইট শেয়ার করুন (Share)</strong>
       <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">আপনার বন্ধুদের সাথে খেলো বাংলাদেশ সাইটের লিংক শেয়ার করুন:</p>
@@ -356,19 +357,17 @@
         <button class="btn btn-primary" onclick="copySiteLink()">কপি</button>
       </div>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <button class="btn btn-outline" onclick="openAdminGate()">🛡️ অ্যাডমিন প্যানেল</button>
-      <button class="btn btn-danger" onclick="openAuthModal()">লগইন / পরিবর্তন</button>
-    </div>
+
+    <button class="btn btn-primary btn-full" onclick="openAuthModal()">লগইন / সাইনআপ</button>
   </section>
 
-  <!-- ADMIN -->
+  <!-- ADMIN (ONLY VIA LOGIN WITH ADMIN GMAIL) -->
   <section id="page-admin" class="page">
     <div class="page-header">
-      <button class="back-btn" onclick="switchTab('home')">←</button>
+      <button class="back-btn" onclick="logoutAdminToUser()">←</button>
       <div>
         <h2 style="font-size:19px;">অ্যাডমিন প্যানেল</h2>
-        <small style="color:var(--muted);">খেলো বাংলাদেশ কন্ট্রোল সেন্টার</small>
+        <small style="color:var(--muted);">mrajuan203@gmail.com</small>
       </div>
     </div>
 
@@ -386,6 +385,24 @@
     </div>
 
     <div class="card">
+      <h3 style="margin-bottom:10px;">🎮 ম্যাচ জয়েন লিস্ট ও Room ID Pass</h3>
+      <div id="adminJoinedList"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;">🏆 বিজয়ীর অ্যাকাউন্টে টাকা যোগ করুন</h3>
+      <div class="form-group">
+        <label>বিজয়ী ইউজারের UID</label>
+        <input id="winUidInput" class="form-control" placeholder="যেমন: KB-1001" />
+      </div>
+      <div class="form-group">
+        <label>প্রাইজ মানি (৳)</label>
+        <input id="winAmountInput" class="form-control" type="number" min="1" value="100" />
+      </div>
+      <button class="btn btn-success btn-full" onclick="creditWinnerPrize()">বিজয়ীকে টাকা দিন ও WIN বাড়ান</button>
+    </div>
+
+    <div class="card">
       <h3 style="margin-bottom:10px;">📢 Announcement (ঘোষণা)</h3>
       <div class="form-group">
         <textarea id="adminAnnInput" class="form-control" rows="2" placeholder="নতুন ঘোষণা লিখুন..."></textarea>
@@ -399,7 +416,7 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom:10px;">🎮 ম্যাচ ম্যানেজ ও এডিট</h3>
+      <h3 style="margin-bottom:10px;">🛠️ ম্যাচ ম্যানেজ ও এডিট</h3>
       <div id="adminMatchList"></div>
     </div>
 
@@ -427,12 +444,12 @@
     </div>
   </div>
 
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     const NAGAD_NUMBER = '01773170184';
-    const ADMIN_PASS = 'admin123';
+    const ADMIN_EMAIL = 'mrajuan203@gmail.com';
+    const ADMIN_PASS = 'Robiul11554';
     const SESSION_KEY = 'khelo_bd_session_uid';
 
     const CATEGORIES = [
@@ -457,10 +474,12 @@
           { uid: 'KB-1002', name: 'সাকিব আহমেদ', username: 'sakib', phone: '01811223344', password: '1234', balance: 100, matchesPlayed: 1, wins: 0, joinedMatches: [] }
         ],
         matches: [
-          { id: '264250', category: 'br', title: 'SOLO MATCH | 9:00 PM', map: 'Solo · Mobile · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 48, players: [], timeText: '18 Dec 2026, 09:00 PM', status: 'OPEN', roomId: '112233', roomPass: '9988' },
+          { id: '264250', category: 'br', title: 'SOLO MATCH | 9:00 PM', map: 'Solo · Mobile · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 48, players: [], timeText: '18 Dec 2026, 09:00 PM', status: 'OPEN', roomId: '', roomPass: '' },
           { id: '291499', category: 'cs', title: 'CLASH SQUAD | 9:30 PM', map: 'Squad · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 8, players: [], timeText: '18 Dec 2026, 09:30 PM', status: 'OPEN', roomId: '', roomPass: '' },
           { id: '301122', category: 'free', title: 'SPECIAL FREE MATCH', map: 'Solo · Bermuda', entry: 0, perKill: 2, winPrize: 50, maxPlayers: 48, players: [], timeText: '18 Dec 2026, 10:00 PM', status: 'OPEN', roomId: '', roomPass: '' }
         ],
+        joinedEntries: [],
+        roomAssignments: [],
         transactions: []
       };
     }
@@ -471,6 +490,7 @@
     const DB_REF = firebase.database().ref('khelo_bangladesh_v1');
 
     let db = getDefaultDB();
+    let isAdminLoggedIn = false;
     let currentCategory = 'all';
     let currentResultTab = 'my';
 
@@ -497,6 +517,10 @@
     }
 
     function switchTab(tab) {
+      if (tab === 'admin' && !isAdminLoggedIn) {
+        openAuthModal();
+        return;
+      }
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       const target = document.getElementById('page-' + tab);
       if (target) target.classList.add('active');
@@ -505,6 +529,12 @@
       if (tab === 'results') renderResults();
       if (tab === 'admin') renderAdmin();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function logoutAdminToUser() {
+      isAdminLoggedIn = false;
+      switchTab('profile');
+      showToast('অ্যাডমিন সেশন বন্ধ হয়েছে।');
     }
 
     function renderCategories() {
@@ -571,7 +601,7 @@
             <div class="match-actions">
               <button class="btn btn-outline" onclick="openPrizesModal('${m.id}')">🏆 Prizes</button>
               ${isJoined
-                ? `<button class="btn btn-success" onclick="openRoomModal('${m.id}')">✅ জয়েন করেছেন (রুম)</button>`
+                ? `<button class="btn btn-success" onclick="switchTab('profile')">✅ জয়েন করেছেন (রুম)</button>`
                 : isFull
                   ? `<button class="btn btn-disabled" disabled>🔒 Match Full</button>`
                   : `<button class="btn btn-primary" onclick="joinMatch('${m.id}')">জয়েন করুন (৳${m.entry})</button>`
@@ -592,21 +622,13 @@
       `);
     }
 
-    function openRoomModal(id) {
-      const m = db.matches.find(x => x.id === id);
-      openModal('রুম আইডি ও পাসওয়ার্ড', `
-        <div class="card" style="background:var(--primary-soft);">
-          <p><strong>Room ID:</strong> ${m.roomId || 'ম্যাচ শুরুর আগে দেওয়া হবে'}</p>
-          <p><strong>Password:</strong> ${m.roomPass || 'ম্যাচ শুরুর আগে দেওয়া হবে'}</p>
-        </div>
-      `);
-    }
-
     function joinMatch(id) {
       const m = db.matches.find(x => x.id === id);
       const user = getCurrentUser();
       m.players = normalizeArray(m.players);
       user.joinedMatches = normalizeArray(user.joinedMatches);
+      db.joinedEntries = normalizeArray(db.joinedEntries);
+
       if (m.players.includes(user.uid)) return showToast('আপনি আগেই জয়েন করেছেন!');
       if (m.players.length >= m.maxPlayers) return showToast('ম্যাচ ফুল হয়ে গেছে!');
       if (user.balance < m.entry) return showToast('পর্যাপ্ত ব্যালেন্স নেই! অনুগ্রহ করে ডিপোজিট করুন।');
@@ -615,6 +637,16 @@
       user.matchesPlayed = (user.matchesPlayed || 0) + 1;
       user.joinedMatches.push(m.id);
       m.players.push(user.uid);
+
+      db.joinedEntries.unshift({
+        entryId: 'JE' + Date.now().toString().slice(-6),
+        matchId: m.id,
+        matchTitle: m.title,
+        uid: user.uid,
+        name: user.name,
+        joinedAt: new Date().toLocaleString('bn-BD')
+      });
+
       if (m.entry > 0) {
         db.transactions.unshift({
           id: 'TX' + Date.now().toString().slice(-6),
@@ -623,7 +655,7 @@
         });
       }
       saveDB();
-      showToast('সফলভাবে ম্যাচে জয়েন করেছেন!');
+      showToast('ম্যাচে জয়েন করেছেন! তথ্য অ্যাডমিন প্যানেলে পাঠানো হয়েছে।');
     }
 
     function renderWallet() {
@@ -639,11 +671,11 @@
       container.innerHTML = myTx.map(t => `
         <div class="tx-item">
           <div>
-            <strong>${t.type === 'deposit' ? 'ডিপোজিট' : t.type === 'withdraw' ? 'উইথড্র' : t.type === 'share' ? 'ব্যালেন্স শেয়ার' : 'ম্যাচ এন্ট্রি'}</strong>
+            <strong>${t.type === 'deposit' ? 'ডিপোজিট' : t.type === 'withdraw' ? 'উইথড্র' : t.type === 'share' ? 'ব্যালেন্স শেয়ার' : t.type === 'win' ? 'উইন প্রাইজ' : 'ম্যাচ এন্ট্রি'}</strong>
             <div style="font-size:12px; color:var(--muted);">${t.note || t.date}</div>
           </div>
           <div style="text-align:right;">
-            <strong>${t.type === 'deposit' ? '+' : '-'}৳${t.amount}</strong><br>
+            <strong>${(t.type === 'deposit' || t.type === 'win') ? '+' : '-'}৳${t.amount}</strong><br>
             <span class="tx-badge tx-${t.status}">${t.status === 'approved' ? 'অ্যাপ্রুভড' : t.status === 'rejected' ? 'বাতিল' : 'পেন্ডিং'}</span>
           </div>
         </div>
@@ -679,7 +711,7 @@
         uid: user.uid, type: 'deposit', amount, method: 'Nagad',
         number, trx, note: `Nagad: ${number} | Trx: ${trx}`, status: 'pending', date: new Date().toLocaleString('bn-BD')
       });
-      saveDB(); closeModal(); showToast('ডিপোজিট রিকোয়েস্ট Firebase-এ পাঠানো হয়েছে!');
+      saveDB(); closeModal(); showToast('ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে!');
     }
 
     function openWithdrawModal() {
@@ -713,13 +745,13 @@
     }
 
     function submitShareBalance() {
-      const q = document.getElementById('shareRecipient').value.trim().toLowerCase();
+      const targetUid = document.getElementById('shareRecipientUid').value.trim().toUpperCase();
       const amt = Number(document.getElementById('shareAmount').value);
       const sender = getCurrentUser();
-      if (!q || amt <= 0) return showToast('প্রাপক ও টাকার পরিমাণ সঠিকভাবে দিন!');
-      const recipient = db.users.find(u => u.username.toLowerCase() === q || u.uid.toLowerCase() === q);
-      if (!recipient) return showToast('এই ইউজারনেম বা UID খুঁজে পাওয়া যায়নি!');
-      if (recipient.uid === sender.uid) return showToast('নিজের অ্যাকাউন্টে শেয়ার করা যাবে না!');
+      if (!targetUid || amt <= 0) return showToast('প্রাপকের UID ও টাকার পরিমাণ সঠিকভাবে দিন!');
+      const recipient = db.users.find(u => u.uid.toUpperCase() === targetUid);
+      if (!recipient) return showToast('এই UID খুঁজে পাওয়া যায়নি!');
+      if (recipient.uid === sender.uid) return showToast('নিজের UID-এ ব্যালেন্স শেয়ার করা যাবে না!');
       const total = amt + 5;
       if (sender.balance < total) return showToast(`পর্যাপ্ত ব্যালেন্স নেই! প্রয়োজন ৳${total}`);
 
@@ -730,11 +762,11 @@
         uid: sender.uid, type: 'share', amount: total, method: 'Wallet',
         note: `শেয়ার -> ${recipient.uid} (চার্জ ৫৳)`, status: 'approved', date: new Date().toLocaleString('bn-BD')
       });
-      document.getElementById('shareRecipient').value = '';
+      document.getElementById('shareRecipientUid').value = '';
       document.getElementById('shareAmount').value = '';
       updateShareCalc();
       saveDB();
-      showToast(`সফলভাবে ৳${amt} শেয়ার হয়েছে! (চার্জ ৫৳)`);
+      showToast(`সফলভাবে ${recipient.uid}-এ ৳${amt} শেয়ার হয়েছে!`);
     }
 
     function setResultTab(tab) {
@@ -779,6 +811,22 @@
       document.getElementById('statWins').innerText = user.wins || 0;
       document.getElementById('statBalance').innerText = user.balance || 0;
       document.getElementById('siteShareLink').value = window.location.href;
+
+      const rooms = normalizeArray(db.roomAssignments).filter(r => r.uid === user.uid);
+      const roomBox = document.getElementById('profileRoomList');
+      if (!rooms.length) {
+        roomBox.innerHTML = `<div style="font-size:13px; color:var(--muted);">এখনো কোনো Room ID Pass পাঠানো হয়নি।</div>`;
+      } else {
+        roomBox.innerHTML = rooms.map(r => `
+          <div class="tx-item">
+            <div>
+              <strong>ম্যাচ #${r.matchId}</strong>
+              <div style="font-size:12px;">Room ID: <strong>${r.roomId}</strong> | Pass: <strong>${r.roomPass}</strong></div>
+            </div>
+            <button class="btn btn-outline" style="padding:6px 10px;" onclick="navigator.clipboard.writeText('ID: ${r.roomId} | Pass: ${r.roomPass}'); showToast('Room ID Pass কপি হয়েছে!')">কপি</button>
+          </div>
+        `).join('');
+      }
     }
 
     function copySiteLink() {
@@ -787,9 +835,15 @@
     }
 
     function openAuthModal() {
-      openModal('লগইন / নতুন অ্যাকাউন্ট', `
-        <div class="form-group"><label>ফোন নম্বর বা ইউজারনেম</label><input id="authLoginId" class="form-control" placeholder="017... বা robiul" /></div>
-        <div class="form-group"><label>পাসওয়ার্ড</label><input id="authLoginPass" class="form-control" type="password" placeholder="পাসওয়ার্ড" /></div>
+      openModal('লগইন / সাইনআপ', `
+        <div class="form-group">
+          <label>ফোন নম্বর / ইউজারনেম / অ্যাডমিন জিমেইল</label>
+          <input id="authLoginId" class="form-control" placeholder="017... অথবা mrajuan203@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>পাসওয়ার্ড</label>
+          <input id="authLoginPass" class="form-control" type="password" placeholder="পাসওয়ার্ড" />
+        </div>
         <button class="btn btn-primary btn-full" style="margin-bottom:14px;" onclick="loginUser()">লগইন করুন</button>
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
         <h4 style="margin-bottom:8px;">নতুন অ্যাকাউন্ট খুলুন</h4>
@@ -804,10 +858,23 @@
     function loginUser() {
       const id = document.getElementById('authLoginId').value.trim().toLowerCase();
       const pass = document.getElementById('authLoginPass').value.trim();
+
+      if (id === ADMIN_EMAIL.toLowerCase() && pass === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        closeModal();
+        switchTab('admin');
+        showToast('অ্যাডমিন প্যানেলে স্বাগতম!');
+        return;
+      }
+
       const u = db.users.find(x => (x.phone === id || x.username.toLowerCase() === id) && x.password === pass);
-      if (!u) return showToast('ভুল নম্বর/ইউজারনেম বা পাসওয়ার্ড!');
+      if (!u) return showToast('ভুল তথ্য বা পাসওয়ার্ড!');
+      isAdminLoggedIn = false;
       localStorage.setItem(SESSION_KEY, u.uid);
-      closeModal(); renderAll(); showToast(`স্বাগতম, ${u.name}!`);
+      closeModal();
+      renderAll();
+      switchTab('profile');
+      showToast(`স্বাগতম, ${u.name}!`);
     }
 
     function registerUser() {
@@ -818,10 +885,11 @@
       if (!name || !username || !phone || !password) return showToast('সব তথ্য পূরণ করুন!');
       if (db.users.some(x => x.username === username || x.phone === phone)) return showToast('এই ইউজারনেম বা নম্বর আগেই ব্যবহৃত হয়েছে!');
       const newUid = 'KB-' + Math.floor(1000 + Math.random() * 8999);
-      const newUser = { uid: newUid, name, username, phone, password, balance: 0, matchesPlayed: 0, wins: 0, joinedMatches: [] };
-      db.users.push(newUser);
+      db.users.push({ uid: newUid, name, username, phone, password, balance: 0, matchesPlayed: 0, wins: 0, joinedMatches: [] });
       localStorage.setItem(SESSION_KEY, newUid);
-      saveDB(); closeModal(); showToast(`অ্যাকাউন্ট তৈরি হয়েছে! UID: ${newUid}`);
+      isAdminLoggedIn = false;
+      saveDB(); closeModal(); renderAll();
+      showToast(`অ্যাকাউন্ট তৈরি হয়েছে! UID: ${newUid}`);
     }
 
     function openEditInfoModal() {
@@ -853,21 +921,6 @@
       saveDB(); closeModal(); showToast('পাসওয়ার্ড পরিবর্তন হয়েছে!');
     }
 
-    function openAdminGate() {
-      openModal('অ্যাডমিন লগইন', `
-        <div class="form-group"><label>অ্যাডমিন পাসওয়ার্ড দিন (ডিফল্ট: admin123)</label><input id="adminPassInput" class="form-control" type="password" placeholder="পাসওয়ার্ড" /></div>
-        <button class="btn btn-primary btn-full" onclick="verifyAdmin()">প্রবেশ করুন</button>
-      `);
-    }
-
-    function verifyAdmin() {
-      if (document.getElementById('adminPassInput').value === ADMIN_PASS) {
-        closeModal(); switchTab('admin');
-      } else {
-        showToast('ভুল অ্যাডমিন পাসওয়ার্ড!');
-      }
-    }
-
     function openAddMatchModal(catId) {
       const cat = CATEGORIES.find(c => c.id === catId);
       const defEntry = catId === 'free' ? 0 : 20;
@@ -894,7 +947,42 @@
         maxPlayers: Number(document.getElementById('mMax').value),
         players: [], timeText: new Date().toLocaleString('bn-BD'), status: 'OPEN', roomId: '', roomPass: ''
       });
-      saveDB(); closeModal(); showToast('নতুন ম্যাচ Firebase-এ যুক্ত হয়েছে!');
+      saveDB(); closeModal(); showToast('নতুন ম্যাচ যুক্ত হয়েছে!');
+    }
+
+    function openSendRoomModal(uid, matchId) {
+      openModal(`Room ID Pass পাঠান (${uid})`, `
+        <div class="form-group"><label>Match ID</label><input id="srMatchId" class="form-control" value="${matchId}" readonly /></div>
+        <div class="form-group"><label>Room ID</label><input id="srRoomId" class="form-control" placeholder="রুম আইডি লিখুন" /></div>
+        <div class="form-group"><label>Password</label><input id="srRoomPass" class="form-control" placeholder="পাসওয়ার্ড লিখুন" /></div>
+        <button class="btn btn-primary btn-full" onclick="sendRoomPass('${uid}')">পাঠিয়ে দিন</button>
+      `);
+    }
+
+    function sendRoomPass(uid) {
+      const matchId = document.getElementById('srMatchId').value.trim();
+      const roomId = document.getElementById('srRoomId').value.trim();
+      const roomPass = document.getElementById('srRoomPass').value.trim();
+      if (!roomId || !roomPass) return showToast('Room ID ও Password লিখুন!');
+      db.roomAssignments = normalizeArray(db.roomAssignments).filter(r => !(r.uid === uid && r.matchId === matchId));
+      db.roomAssignments.unshift({ uid, matchId, roomId, roomPass, sentAt: new Date().toLocaleString('bn-BD') });
+      saveDB(); closeModal(); showToast(`${uid}-এর প্রোফাইলে Room ID Pass পাঠানো হয়েছে!`);
+    }
+
+    function creditWinnerPrize() {
+      const uid = document.getElementById('winUidInput').value.trim().toUpperCase();
+      const amt = Number(document.getElementById('winAmountInput').value);
+      const user = db.users.find(u => u.uid.toUpperCase() === uid);
+      if (!user || amt <= 0) return showToast('সঠিক UID ও প্রাইজ মানি দিন!');
+      user.balance = Number(user.balance || 0) + amt;
+      user.wins = Number(user.wins || 0) + 1;
+      db.transactions.unshift({
+        id: 'TX' + Date.now().toString().slice(-6),
+        uid: user.uid, type: 'win', amount: amt, method: 'Admin',
+        note: 'ম্যাচ জয়ের প্রাইজ মানি', status: 'approved', date: new Date().toLocaleString('bn-BD')
+      });
+      document.getElementById('winUidInput').value = '';
+      saveDB(); showToast(`${user.uid}-এর অ্যাকাউন্টে ৳${amt} যোগ হয়েছে!`);
     }
 
     function saveAnnouncement() {
@@ -906,6 +994,17 @@
 
     function renderAdmin() {
       document.getElementById('adminAnnInput').value = db.announcement || '';
+
+      const joined = normalizeArray(db.joinedEntries);
+      document.getElementById('adminJoinedList').innerHTML = joined.length
+        ? joined.map(j => `
+          <div class="tx-item">
+            <div><strong>${j.name} (${j.uid})</strong><div style="font-size:12px;">ম্যাচ #${j.matchId} — ${j.matchTitle}</div></div>
+            <button class="btn btn-primary" style="padding:6px 10px;" onclick="openSendRoomModal('${j.uid}','${j.matchId}')">Room Pass</button>
+          </div>
+        `).join('')
+        : '<div style="color:var(--muted); font-size:13px;">এখনো কোনো ইউজার ম্যাচে জয়েন করেনি।</div>';
+
       const pending = db.transactions.filter(t => t.status === 'pending');
       document.getElementById('adminTxList').innerHTML = pending.length
         ? pending.map(t => `
@@ -928,7 +1027,7 @@
 
       document.getElementById('adminUserList').innerHTML = db.users.map(u => `
         <div class="tx-item">
-          <div><strong>${u.name} (${u.uid})</strong><div style="font-size:12px;">${u.phone} | ব্যালেন্স: ৳${u.balance || 0}</div></div>
+          <div><strong>${u.name} (${u.uid})</strong><div style="font-size:12px;">${u.phone} | ব্যালেন্স: ৳${u.balance || 0} | Win: ${u.wins || 0}</div></div>
           <button class="btn btn-outline" style="padding:6px 10px;" onclick="openAdminEditUser('${u.uid}')">এডিট</button>
         </div>
       `).join('');
@@ -956,8 +1055,6 @@
         <div class="form-group"><label>এন্ট্রি ফি (৳)</label><input id="emEntry" class="form-control" type="number" value="${m.entry}" /></div>
         <div class="form-group"><label>পার কিল (৳)</label><input id="emKill" class="form-control" type="number" value="${m.perKill}" /></div>
         <div class="form-group"><label>উইন প্রাইজ (৳)</label><input id="emWin" class="form-control" type="number" value="${m.winPrize}" /></div>
-        <div class="form-group"><label>Room ID</label><input id="emRoom" class="form-control" value="${m.roomId || ''}" /></div>
-        <div class="form-group"><label>Password</label><input id="emPass" class="form-control" value="${m.roomPass || ''}" /></div>
         <button class="btn btn-primary btn-full" onclick="saveEditMatch('${id}')">সেভ করুন</button>
       `);
     }
@@ -967,8 +1064,6 @@
       m.entry = Number(document.getElementById('emEntry').value);
       m.perKill = Number(document.getElementById('emKill').value);
       m.winPrize = Number(document.getElementById('emWin').value);
-      m.roomId = document.getElementById('emRoom').value;
-      m.roomPass = document.getElementById('emPass').value;
       saveDB(); closeModal(); showToast('ম্যাচ আপডেট হয়েছে!');
     }
 
@@ -1017,6 +1112,8 @@
           announcement: remote.announcement || getDefaultDB().announcement,
           users: normalizeArray(remote.users),
           matches: normalizeArray(remote.matches),
+          joinedEntries: normalizeArray(remote.joinedEntries),
+          roomAssignments: normalizeArray(remote.roomAssignments),
           transactions: normalizeArray(remote.transactions)
         };
         if (!db.users.length) db.users = getDefaultDB().users;
@@ -1028,7 +1125,7 @@
       }
     }, () => {
       renderAll();
-      showToast('Firebase Rules চেক করুন (read/write চালু আছে কি না)।');
+      showToast('Firebase Rules চেক করুন।');
     });
   </script>
 </body>
