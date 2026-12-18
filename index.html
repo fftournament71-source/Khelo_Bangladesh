@@ -12,6 +12,7 @@
       --primary: #4f46e5;
       --primary-dark: #3730a3;
       --primary-soft: #eef2ff;
+      --telegram: #0088cc;
       --nagad: #e11d48;
       --success: #10b981;
       --danger: #ef4444;
@@ -126,10 +127,11 @@
 
     .btn {
       border: none; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 14px;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; box-shadow: 0 4px 14px rgba(79,70,229,0.28); }
+    .btn-telegram { background: linear-gradient(135deg, #0088cc, #0284c7); color: #fff; box-shadow: 0 4px 14px rgba(0,136,204,0.25); }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary-soft); }
     .btn-nagad { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
@@ -421,10 +423,13 @@
     <div class="card">
       <strong style="display:block; margin-bottom:6px;">🔗 সাইট শেয়ার করুন (Share)</strong>
       <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">আপনার বন্ধুদের সাথে খেলো বাংলাদেশ সাইটের লিংক শেয়ার করুন:</p>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
         <input id="siteShareLink" class="form-control" readonly />
         <button class="btn btn-primary" onclick="copySiteLink()">কপি</button>
       </div>
+      <a class="btn btn-telegram btn-full" href="https://t.me/+YWeXF2QBASVkYTZl" target="_blank" rel="noopener noreferrer">
+        ✈️ টেলিগ্রাম গ্রুপে জয়েন করুন
+      </a>
     </div>
 
     <button class="btn btn-danger btn-full" onclick="logoutToGate()">লগআউট</button>
@@ -438,6 +443,9 @@
         <h2 style="font-size:19px;">অ্যাডমিন প্যানেল</h2>
         <small style="color:var(--muted);">খেলো বাংলাদেশ কন্ট্রোল</small>
       </div>
+      <a class="btn btn-telegram" style="margin-left:auto; padding:8px 12px; font-size:12px;" href="https://t.me/+YWeXF2QBASVkYTZl" target="_blank" rel="noopener noreferrer">
+        ✈️ Telegram
+      </a>
     </div>
 
     <div class="card">
@@ -509,6 +517,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     const NAGAD_NUMBER = '01773170184';
+    const TELEGRAM_GROUP_URL = 'https://t.me/+YWeXF2QBASVkYTZl';
     const ADMIN_EMAIL = 'mrajuan203@gmail.com';
     const ADMIN_PASS = 'Robiul11554';
     const SESSION_KEY = 'khelo_bd_session_uid';
@@ -1089,7 +1098,7 @@
           <div><strong>${m.title}</strong><div style="font-size:12px;">#${m.id} | ফি: ৳${m.entry} | কিল: ৳${m.perKill} | উইন: ৳${m.winPrize}</div></div>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-outline" style="padding:6px 10px;" onclick="openEditMatchModal('${m.id}')">এডিট</button>
-            <button class="btn btn-danger" style="padding:6px 10px;" onclick="deleteMatch('${m.id}')">ডিলিট</button>
+            <button class="btn btn-danger" style="padding:6px 10px;" onclick="askDeleteMatch('${m.id}')">ডিলিট</button>
           </div>
         </div>
       `).join('');
@@ -1102,12 +1111,21 @@
       `).join('');
     }
 
-    function deleteMatch(id) {
+    function askDeleteMatch(id) {
       if (!isAdminLoggedIn) return syncAuthGate();
       const m = db.matches.find(x => x.id === id);
       if (!m) return;
-      if (!confirm(`"${m.title}" (#${m.id}) ম্যাচটি কি সত্যিই ডিলিট করতে চান?`)) return;
+      openModal('ম্যাচ ডিলিট নিশ্চিত করুন', `
+        <p style="margin-bottom:14px; font-size:14px;">আপনি কি <strong>${m.title}</strong> (#${m.id}) ম্যাচটি স্থায়ীভাবে ডিলিট করতে চান?</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn btn-outline" onclick="closeModal()">বাতিল</button>
+          <button class="btn btn-danger" onclick="deleteMatch('${id}')">হ্যাঁ, ডিলিট করুন</button>
+        </div>
+      `);
+    }
 
+    function deleteMatch(id) {
+      if (!isAdminLoggedIn) return syncAuthGate();
       db.matches = db.matches.filter(x => x.id !== id);
       db.joinedEntries = normalizeArray(db.joinedEntries).filter(j => j.matchId !== id);
       db.roomAssignments = normalizeArray(db.roomAssignments).filter(r => r.matchId !== id);
@@ -1116,6 +1134,7 @@
       });
 
       saveDB();
+      closeModal();
       renderAdmin();
       renderCategories();
       renderMatches();
@@ -1145,7 +1164,7 @@
         <div class="form-group"><label>পার কিল (৳)</label><input id="emKill" class="form-control" type="number" value="${m.perKill}" /></div>
         <div class="form-group"><label>উইন প্রাইজ (৳)</label><input id="emWin" class="form-control" type="number" value="${m.winPrize}" /></div>
         <button class="btn btn-primary btn-full" onclick="saveEditMatch('${id}')">সেভ করুন</button>
-        <button class="btn btn-danger btn-full" style="margin-top:8px;" onclick="closeModal(); deleteMatch('${id}')">এই ম্যাচ ডিলিট করুন</button>
+        <button class="btn btn-danger btn-full" style="margin-top:8px;" onclick="askDeleteMatch('${id}')">এই ম্যাচ ডিলিট করুন</button>
       `);
     }
 
