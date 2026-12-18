@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>খেলো বাংলাদেশ | Free Fire টুর্নামেন্ট</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --accent: #f59e0b;
+      --nagad: #e11d48;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+    body { background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 90px; box-shadow: 0 0 40px rgba(0,0,0,0.08); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 16px;
+      box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+    }
+    .brand-name { font-size: 19px; font-weight: 700; color: var(--primary-dark); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+      background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--primary); font-size: 18px;
+    }
+
+    .announcement-bar {
+      margin: 12px 16px 0; padding: 10px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #fcd34d;
+      color: #92400e; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    }
+
+    .page { display: none; padding: 16px; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title { font-size: 20px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+    .page-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .back-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 18px; }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cat-card {
+      background: var(--surface); border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s; border: 1px solid var(--border);
+    }
+    .cat-card:active { transform: scale(0.97); }
+    .cat-banner {
+      height: 104px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+      color: #fff; position: relative; overflow: hidden;
+    }
+    .cat-badge { align-self: flex-start; font-size: 10px; font-weight: 700; background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 99px; }
+    .cat-banner-title { font-size: 16px; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.45); line-height: 1.1; }
+    .cat-label { padding: 12px 10px; text-align: center; font-weight: 700; font-size: 14px; color: var(--text); }
+
+    .match-card {
+      background: #fff; border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow); margin-bottom: 16px; border: 1px solid var(--border);
+    }
+    .match-cover {
+      height: 128px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      color: #fff; background: linear-gradient(135deg, #1e1b4b, #4338ca, #7e22ce);
+    }
+    .match-cover-top { display: flex; justify-content: space-between; align-items: center; }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; text-transform: uppercase; }
+    .status-open { background: #10b981; color: #fff; }
+    .status-full { background: #ef4444; color: #fff; }
+    .match-id-pill { font-size: 11px; font-weight: 700; background: rgba(15,23,42,0.75); padding: 3px 10px; border-radius: 99px; }
+    .match-cover-bottom h3 { font-size: 18px; font-weight: 700; }
+    .match-cover-bottom p { font-size: 12px; opacity: 0.9; }
+    .match-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 12px 8px; border-bottom: 1px solid var(--border); }
+    .match-stats strong { display: block; font-size: 16px; color: var(--text); }
+    .match-stats span { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .progress-wrap { height: 5px; background: #e2e8f0; margin: 10px 14px 0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #ef4444); border-radius: 99px; }
+    .match-time-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .countdown-pill { color: var(--primary); background: var(--primary-soft); padding: 3px 10px; border-radius: 99px; font-weight: 700; }
+    .match-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; padding: 0 14px 14px; }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 14px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; box-shadow: 0 4px 14px rgba(79,70,229,0.28); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary-soft); }
+    .btn-nagad { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-disabled { background: #cbd5e1; color: #fff; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+
+    .wallet-hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #7c3aed 100%);
+      border-radius: 22px; padding: 20px; color: #fff; box-shadow: 0 12px 28px rgba(79,70,229,0.32); margin-bottom: 16px;
+    }
+    .wallet-bal-label { font-size: 12px; opacity: 0.85; font-weight: 600; }
+    .wallet-bal-val { font-size: 34px; font-weight: 700; margin: 4px 0 16px; }
+    .wallet-btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .wallet-action-btn {
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; border-radius: 14px; padding: 12px 6px; font-size: 13px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .only-nagad-banner {
+      background: #fff1f2; border: 2px dashed var(--nagad); color: var(--nagad);
+      text-align: center; padding: 12px; border-radius: 14px; font-size: 20px; font-weight: 700;
+      letter-spacing: 1px; margin-bottom: 14px;
+    }
+
+    .share-hero {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-radius: 20px; padding: 20px; color: #fff; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 14px; box-shadow: 0 10px 24px rgba(234,88,12,0.25);
+    }
+    .share-hero-icon { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.22); display: grid; place-items: center; font-size: 22px; }
+
+    .card { background: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+    .form-control {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      font-size: 14px; outline: none; background: #f8fafc;
+    }
+    .form-control:focus { border-color: var(--primary); background: #fff; }
+    .fee-notice {
+      background: #fffbeb; border: 1px solid #fde68a; color: #b45309;
+      padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    }
+
+    .pill-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+    .pill-tab {
+      flex: 1; padding: 10px; border-radius: 99px; border: 1px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer;
+    }
+    .pill-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .profile-card { background: #fff; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); text-align: center; margin-bottom: 16px; }
+    .profile-cover { height: 100px; background: linear-gradient(135deg, #312e81, #4f46e5, #7c3aed); }
+    .profile-avatar {
+      width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff;
+      background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff;
+      font-size: 32px; font-weight: 700; display: grid; place-items: center; margin: -42px auto 10px;
+      box-shadow: 0 6px 16px rgba(79,70,229,0.28);
+    }
+    .uid-badge {
+      display: inline-block; background: var(--primary-soft); color: var(--primary-dark);
+      padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; margin: 6px 0 12px;
+    }
+    .profile-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
+    .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
+    .profile-stats div { padding: 14px 6px; border-right: 1px solid var(--border); }
+    .profile-stats div:last-child { border-right: none; }
+    .profile-stats strong { display: block; font-size: 20px; color: var(--text); }
+    .profile-stats span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .tx-pending { background: #fef3c7; color: #b45309; }
+    .tx-approved { background: #d1fae5; color: #047857; }
+    .tx-rejected { background: #fee2e2; color: #b91c1c; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 6px;
+      border-top: 1px solid var(--border); z-index: 60;
+    }
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; padding: 6px 4px; border-radius: 14px;
+    }
+    .nav-btn .ico { font-size: 19px; }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 420px; border-radius: 20px; padding: 20px; max-height: 88vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { border: none; background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+    .admin-cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 200;
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <header class="topbar">
+    <div class="brand" onclick="switchTab('home')">
+      <div class="brand-logo">KB</div>
+      <div class="brand-name">খেলো বাংলাদেশ</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" title="অ্যাডমিন প্যানেল" onclick="openAdminGate()">🛡️</button>
+      <button class="icon-btn" title="প্রোফাইল" onclick="switchTab('profile')">👤</button>
+    </div>
+  </header>
+
+  <div id="announcementBar" class="announcement-bar">
+    <span>📢</span>
+    <span id="announcementText">Firebase এর সাথে সংযুক্ত হচ্ছে...</span>
+  </div>
+
+  <!-- HOME -->
+  <section id="page-home" class="page active">
+    <div class="section-title">
+      <span>🎮 ক্যাটাগরি</span>
+      <span style="font-size:12px; color:var(--muted);">মোট ১১টি মোড</span>
+    </div>
+    <div id="categoryGrid" class="cat-grid"></div>
+  </section>
+
+  <!-- MATCHES -->
+  <section id="page-matches" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="switchTab('home')">←</button>
+      <div>
+        <h2 id="matchesPageTitle" style="font-size:19px;">ম্যাচসমূহ</h2>
+        <small id="matchesCountText" style="color:var(--muted);">ম্যাচ তালিকা লোড হচ্ছে...</small>
+      </div>
+    </div>
+    <div id="matchesList"></div>
+  </section>
+
+  <!-- WALLET -->
+  <section id="page-wallet" class="page">
+    <h2 class="section-title">আমার ওয়ালেট</h2>
+    <div class="wallet-hero">
+      <div class="wallet-bal-label">মোট ব্যালেন্স</div>
+      <div class="wallet-bal-val">৳ <span id="walletBalanceVal">0.00</span></div>
+      <div class="wallet-btn-grid">
+        <button class="wallet-action-btn" onclick="openDepositModal()">
+          <span style="font-size:20px;">＋</span><span>ডিপোজিট</span>
+        </button>
+        <button class="wallet-action-btn" onclick="openWithdrawModal()">
+          <span style="font-size:20px;">－</span><span>উইথড্র</span>
+        </button>
+        <button class="wallet-action-btn" onclick="switchTab('share')">
+          <span style="font-size:20px;">⇄</span><span>শেয়ার</span>
+        </button>
+      </div>
+    </div>
+    <div class="only-nagad-banner">ONLY NAGAD</div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>সাম্প্রতিক লেনদেন</strong>
+        <span style="font-size:12px; color:var(--primary); font-weight:700;">সর্বনিম্ন ১০০ ৳</span>
+      </div>
+      <div id="transactionList"></div>
+    </div>
+  </section>
+
+  <!-- SHARE BALANCE -->
+  <section id="page-share" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="switchTab('wallet')">←</button>
+      <h2 style="font-size:19px;">ব্যালেন্স শেয়ার</h2>
+    </div>
+    <div class="share-hero">
+      <div class="share-hero-icon">⇄</div>
+      <div>
+        <div style="font-size:12px; opacity:0.9; font-weight:600;">ব্যবহারযোগ্য ব্যালেন্স</div>
+        <div style="font-size:28px; font-weight:700;">৳ <span id="shareAvailBal">0.00</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px; font-size:17px;">ব্যালেন্স ট্রান্সফার করুন</h3>
+      <div class="form-group">
+        <label>প্রাপকের ইউজারনেম অথবা UID দিন</label>
+        <input id="shareRecipient" class="form-control" type="text" placeholder="যেমন: sakib অথবা KB-1002" />
+      </div>
+      <div class="form-group">
+        <label>টাকার পরিমাণ (৳)</label>
+        <input id="shareAmount" class="form-control" type="number" min="1" placeholder="পরিমাণ লিখুন" oninput="updateShareCalc()" />
+      </div>
+      <div class="fee-notice">
+        ⚠️ প্রতিবার ব্যালেন্স শেয়ারে <strong>৫ টাকা চার্জ</strong> কাটা হবে।<br>
+        <span id="shareCalcText">মোট কাটা হবে: ৳ 0</span>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="submitShareBalance()">ব্যালেন্স শেয়ার করুন</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="page-results" class="page">
+    <div class="section-title">
+      <span>রেজাল্ট</span>
+      <button class="icon-btn" onclick="renderResults()">⟳</button>
+    </div>
+    <div class="pill-tabs">
+      <button id="tabMyMatches" class="pill-tab active" onclick="setResultTab('my')">👤 My Matches</button>
+      <button id="tabAllMatches" class="pill-tab" onclick="setResultTab('all')">☰ All Matches</button>
+    </div>
+    <div class="form-group">
+      <input id="resultSearch" class="form-control" type="text" placeholder="Match ID বা ম্যাচের নাম দিয়ে খুঁজুন..." oninput="renderResults()" />
+    </div>
+    <div id="resultsList"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="page-profile" class="page">
+    <h2 class="section-title">প্রোফাইল</h2>
+    <div class="profile-card">
+      <div class="profile-cover"></div>
+      <div id="profileAvatar" class="profile-avatar">U</div>
+      <h3 id="profileName" style="font-size:20px;">প্লেয়ার নাম</h3>
+      <div id="profileUsername" style="color:var(--muted); font-size:13px;">@username</div>
+      <div id="profilePhone" style="color:var(--muted); font-size:13px;">01XXXXXXXXX</div>
+      <div id="profileUid" class="uid-badge">UID: KB-1001</div>
+      <div class="profile-btn-row">
+        <button class="btn btn-outline" onclick="openEditInfoModal()">✏️ Edit Info</button>
+        <button class="btn btn-outline" onclick="openChangePassModal()">🔑 Change Password</button>
+      </div>
+      <div class="profile-stats">
+        <div><strong id="statMatches">0</strong><span>মোট খেলা ম্যাচ</span></div>
+        <div><strong id="statWins">0</strong><span>জয় (WIN)</span></div>
+        <div><strong>৳<span id="statBalance">0</span></strong><span>ব্যালেন্স</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <strong style="display:block; margin-bottom:6px;">🔗 সাইট শেয়ার করুন (Share)</strong>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">আপনার বন্ধুদের সাথে খেলো বাংলাদেশ সাইটের লিংক শেয়ার করুন:</p>
+      <div style="display:flex; gap:8px;">
+        <input id="siteShareLink" class="form-control" readonly />
+        <button class="btn btn-primary" onclick="copySiteLink()">কপি</button>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button class="btn btn-outline" onclick="openAdminGate()">🛡️ অ্যাডমিন প্যানেল</button>
+      <button class="btn btn-danger" onclick="openAuthModal()">লগইন / পরিবর্তন</button>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="page-admin" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="switchTab('home')">←</button>
+      <div>
+        <h2 style="font-size:19px;">অ্যাডমিন প্যানেল</h2>
+        <small style="color:var(--muted);">খেলো বাংলাদেশ কন্ট্রোল সেন্টার</small>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;">➕ নতুন ম্যাচ যোগ করুন</h3>
+      <div class="admin-cat-grid">
+        <button class="btn btn-primary" onclick="openAddMatchModal('br')">Add BR Match</button>
+        <button class="btn btn-primary" onclick="openAddMatchModal('cs')">Add Clash Squad</button>
+        <button class="btn btn-primary" onclick="openAddMatchModal('katana')">Add Katana vs Katana</button>
+        <button class="btn btn-primary" onclick="openAddMatchModal('cs1v1')">Add CS 1vs1</button>
+        <button class="btn btn-primary" onclick="openAddMatchModal('cs2v2')">Add CS 2vs2</button>
+        <button class="btn btn-primary" onclick="openAddMatchModal('lonewolf')">Add Lone Wolf</button>
+        <button class="btn btn-success" style="grid-column:span 2;" onclick="openAddMatchModal('free')">Add Free Match</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;">📢 Announcement (ঘোষণা)</h3>
+      <div class="form-group">
+        <textarea id="adminAnnInput" class="form-control" rows="2" placeholder="নতুন ঘোষণা লিখুন..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveAnnouncement()">ঘোষণা পাবলিশ করুন</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;">💰 ডিপোজিট ও উইথড্র রিকোয়েস্ট</h3>
+      <div id="adminTxList"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;">🎮 ম্যাচ ম্যানেজ ও এডিট</h3>
+      <div id="adminMatchList"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;">👥 সকল ইউজার অ্যাকাউন্ট</h3>
+      <div id="adminUserList"></div>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>হোম</span></button>
+    <button class="nav-btn" data-tab="matches" onclick="switchTab('matches')"><span class="ico">🎮</span><span>ম্যাচ</span></button>
+    <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')"><span class="ico">👛</span><span>ওয়ালেট</span></button>
+    <button class="nav-btn" data-tab="results" onclick="switchTab('results')"><span class="ico">🏆</span><span>রেজাল্ট</span></button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span><span>প্রোফাইল</span></button>
+  </nav>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">শিরোনাম</h3>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const NAGAD_NUMBER = '01773170184';
+    const ADMIN_PASS = 'admin123';
+    const SESSION_KEY = 'khelo_bd_session_uid';
+
+    const CATEGORIES = [
+      { id: 'br', name: 'BR MATCH', bn: 'বিআর ম্যাচ', grad: 'linear-gradient(135deg,#0f172a,#b91c1c)' },
+      { id: 'survival', name: 'BR SURVIVAL', bn: 'বিআর সারভাইভাল', grad: 'linear-gradient(135deg,#312e81,#6366f1)' },
+      { id: 'proleague', name: 'PROLEAGUE MATCH', bn: 'প্রোলিগ ম্যাচ', grad: 'linear-gradient(135deg,#0284c7,#7c3aed)' },
+      { id: 'cs', name: 'CLASH SQUAD', bn: 'ক্ল্যাশ স্কোয়াড', grad: 'linear-gradient(135deg,#c2410c,#f59e0b)' },
+      { id: 'katana', name: 'KATANA VS KATANA', bn: 'কাতানা বনাম কাতানা', grad: 'linear-gradient(135deg,#581c87,#ec4899)' },
+      { id: 'cs1v1', name: 'CS | 1V1', bn: 'সিএস | ১ বনাম ১', grad: 'linear-gradient(135deg,#1d4ed8,#06b6d4)' },
+      { id: 'cs2v2', name: 'CS | 2V2', bn: 'সিএস | ২ বনাম ২', grad: 'linear-gradient(135deg,#4338ca,#a855f7)' },
+      { id: 'lonewolf', name: 'LONE WOLF', bn: 'লোন ওল্ফ', grad: 'linear-gradient(135deg,#0f766e,#10b981)' },
+      { id: 'losetowin', name: 'LOSE TO WIN', bn: 'লুজ টু উইন', grad: 'linear-gradient(135deg,#334155,#3b82f6)' },
+      { id: 'lw1v1', name: 'LONE WOLF 1V1', bn: 'লোন ওল্ফ ১ বনাম ১', grad: 'linear-gradient(135deg,#701a75,#f43f5e)' },
+      { id: 'free', name: 'FREE MATCH', bn: 'ফ্রি ম্যাচ', grad: 'linear-gradient(135deg,#059669,#38bdf8)' }
+    ];
+
+    function getDefaultDB() {
+      return {
+        announcement: 'স্বাগতম খেলো বাংলাদেশ-এ! শুধুমাত্র নগদ (01773170184) দিয়ে ডিপোজিট ও উইথড্র করুন।',
+        users: [
+          { uid: 'KB-1001', name: 'রবিউল হাসান', username: 'robiul', phone: '01773170184', password: '1234', balance: 250, matchesPlayed: 0, wins: 0, joinedMatches: [] },
+          { uid: 'KB-1002', name: 'সাকিব আহমেদ', username: 'sakib', phone: '01811223344', password: '1234', balance: 100, matchesPlayed: 1, wins: 0, joinedMatches: [] }
+        ],
+        matches: [
+          { id: '264250', category: 'br', title: 'SOLO MATCH | 9:00 PM', map: 'Solo · Mobile · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 48, players: [], timeText: '18 Dec 2026, 09:00 PM', status: 'OPEN', roomId: '112233', roomPass: '9988' },
+          { id: '291499', category: 'cs', title: 'CLASH SQUAD | 9:30 PM', map: 'Squad · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 8, players: [], timeText: '18 Dec 2026, 09:30 PM', status: 'OPEN', roomId: '', roomPass: '' },
+          { id: '301122', category: 'free', title: 'SPECIAL FREE MATCH', map: 'Solo · Bermuda', entry: 0, perKill: 2, winPrize: 50, maxPlayers: 48, players: [], timeText: '18 Dec 2026, 10:00 PM', status: 'OPEN', roomId: '', roomPass: '' }
+        ],
+        transactions: []
+      };
+    }
+
+    firebase.initializeApp({
+      databaseURL: 'https://khelo-bangladesh-36f91-default-rtdb.firebaseio.com'
+    });
+    const DB_REF = firebase.database().ref('khelo_bangladesh_v1');
+
+    let db = getDefaultDB();
+    let currentCategory = 'all';
+    let currentResultTab = 'my';
+
+    function normalizeArray(val) {
+      if (!val) return [];
+      return Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+    }
+
+    function saveDB() {
+      DB_REF.set(db).catch(() => showToast('Firebase এ সেভ করতে সমস্যা হচ্ছে!'));
+    }
+
+    function getCurrentUser() {
+      const savedUid = localStorage.getItem(SESSION_KEY) || 'KB-1001';
+      return db.users.find(u => u.uid === savedUid) || db.users[0];
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.style.display = 'none', 2600);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + tab);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'matches') renderMatches();
+      if (tab === 'results') renderResults();
+      if (tab === 'admin') renderAdmin();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = CATEGORIES.map(c => {
+        const count = db.matches.filter(m => m.category === c.id).length;
+        return `
+          <div class="cat-card" onclick="openCategory('${c.id}')">
+            <div class="cat-banner" style="background:${c.grad}">
+              <span class="cat-badge">${count} ম্যাচ</span>
+              <div class="cat-banner-title">${c.name}</div>
+            </div>
+            <div class="cat-label">${c.bn}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCategory(catId) {
+      currentCategory = catId;
+      switchTab('matches');
+    }
+
+    function renderMatches() {
+      const cat = CATEGORIES.find(c => c.id === currentCategory);
+      const list = currentCategory === 'all' ? db.matches : db.matches.filter(m => m.category === currentCategory);
+      document.getElementById('matchesPageTitle').innerText = cat ? `${cat.bn} (${cat.name})` : 'সকল ম্যাচসমূহ';
+      document.getElementById('matchesCountText').innerText = `${list.length}টি ম্যাচ পাওয়া গেছে`;
+      const user = getCurrentUser();
+
+      if (!list.length) {
+        document.getElementById('matchesList').innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">এই ক্যাটাগরিতে এখনো কোনো ম্যাচ যুক্ত করা হয়নি।</div>`;
+        return;
+      }
+
+      document.getElementById('matchesList').innerHTML = list.map(m => {
+        const players = normalizeArray(m.players);
+        const filled = players.length;
+        const pct = Math.min(100, Math.round((filled / m.maxPlayers) * 100));
+        const isFull = filled >= m.maxPlayers;
+        const isJoined = players.includes(user.uid);
+        return `
+          <div class="match-card">
+            <div class="match-cover">
+              <div class="match-cover-top">
+                <span class="status-pill ${isFull ? 'status-full' : 'status-open'}">${isFull ? 'FULL' : 'OPEN'}</span>
+                <span class="match-id-pill">#${m.id}</span>
+              </div>
+              <div class="match-cover-bottom">
+                <h3>${m.title}</h3>
+                <p>🎮 ${m.map}</p>
+              </div>
+            </div>
+            <div class="match-stats">
+              <div><strong>৳${m.entry}</strong><span>এন্ট্রি ফি</span></div>
+              <div><strong style="color:var(--primary);">৳${m.winPrize}</strong><span>উইন প্রাইজ (কিল ৳${m.perKill})</span></div>
+              <div><strong>${filled}/${m.maxPlayers}</strong><span>প্লেয়ার</span></div>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="match-time-row">
+              <span>📅 ${m.timeText}</span>
+              <span class="countdown-pill">লাইভ</span>
+            </div>
+            <div class="match-actions">
+              <button class="btn btn-outline" onclick="openPrizesModal('${m.id}')">🏆 Prizes</button>
+              ${isJoined
+                ? `<button class="btn btn-success" onclick="openRoomModal('${m.id}')">✅ জয়েন করেছেন (রুম)</button>`
+                : isFull
+                  ? `<button class="btn btn-disabled" disabled>🔒 Match Full</button>`
+                  : `<button class="btn btn-primary" onclick="joinMatch('${m.id}')">জয়েন করুন (৳${m.entry})</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPrizesModal(id) {
+      const m = db.matches.find(x => x.id === id);
+      openModal('প্রাইজ ব্রেকডাউন', `
+        <p><strong>ম্যাচ:</strong> ${m.title} (#${m.id})</p>
+        <p><strong>এন্ট্রি ফি:</strong> ৳${m.entry}</p>
+        <p><strong>প্রতি কিল (Per Kill):</strong> ৳${m.perKill}</p>
+        <p><strong>উইন প্রাইজ (Win Prize):</strong> ৳${m.winPrize}</p>
+      `);
+    }
+
+    function openRoomModal(id) {
+      const m = db.matches.find(x => x.id === id);
+      openModal('রুম আইডি ও পাসওয়ার্ড', `
+        <div class="card" style="background:var(--primary-soft);">
+          <p><strong>Room ID:</strong> ${m.roomId || 'ম্যাচ শুরুর আগে দেওয়া হবে'}</p>
+          <p><strong>Password:</strong> ${m.roomPass || 'ম্যাচ শুরুর আগে দেওয়া হবে'}</p>
+        </div>
+      `);
+    }
+
+    function joinMatch(id) {
+      const m = db.matches.find(x => x.id === id);
+      const user = getCurrentUser();
+      m.players = normalizeArray(m.players);
+      user.joinedMatches = normalizeArray(user.joinedMatches);
+      if (m.players.includes(user.uid)) return showToast('আপনি আগেই জয়েন করেছেন!');
+      if (m.players.length >= m.maxPlayers) return showToast('ম্যাচ ফুল হয়ে গেছে!');
+      if (user.balance < m.entry) return showToast('পর্যাপ্ত ব্যালেন্স নেই! অনুগ্রহ করে ডিপোজিট করুন।');
+
+      user.balance -= m.entry;
+      user.matchesPlayed = (user.matchesPlayed || 0) + 1;
+      user.joinedMatches.push(m.id);
+      m.players.push(user.uid);
+      if (m.entry > 0) {
+        db.transactions.unshift({
+          id: 'TX' + Date.now().toString().slice(-6),
+          uid: user.uid, type: 'entry', amount: m.entry, method: 'Wallet',
+          note: `ম্যাচ জয়েন #${m.id}`, status: 'approved', date: new Date().toLocaleString('bn-BD')
+        });
+      }
+      saveDB();
+      showToast('সফলভাবে ম্যাচে জয়েন করেছেন!');
+    }
+
+    function renderWallet() {
+      const user = getCurrentUser();
+      document.getElementById('walletBalanceVal').innerText = Number(user.balance || 0).toFixed(2);
+      document.getElementById('shareAvailBal').innerText = Number(user.balance || 0).toFixed(2);
+      const myTx = db.transactions.filter(t => t.uid === user.uid);
+      const container = document.getElementById('transactionList');
+      if (!myTx.length) {
+        container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px 0;">এখনো কোনো লেনদেন হয়নি।</div>`;
+        return;
+      }
+      container.innerHTML = myTx.map(t => `
+        <div class="tx-item">
+          <div>
+            <strong>${t.type === 'deposit' ? 'ডিপোজিট' : t.type === 'withdraw' ? 'উইথড্র' : t.type === 'share' ? 'ব্যালেন্স শেয়ার' : 'ম্যাচ এন্ট্রি'}</strong>
+            <div style="font-size:12px; color:var(--muted);">${t.note || t.date}</div>
+          </div>
+          <div style="text-align:right;">
+            <strong>${t.type === 'deposit' ? '+' : '-'}৳${t.amount}</strong><br>
+            <span class="tx-badge tx-${t.status}">${t.status === 'approved' ? 'অ্যাপ্রুভড' : t.status === 'rejected' ? 'বাতিল' : 'পেন্ডিং'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openDepositModal() {
+      openModal('ডিপোজিট (Only Nagad)', `
+        <div class="only-nagad-banner">ONLY NAGAD</div>
+        <div class="card" style="background:#fff1f2; border:1px solid #fecdd3; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <small>নগদ Send Money নম্বর</small>
+            <div style="font-size:20px; font-weight:700; color:var(--nagad);">${NAGAD_NUMBER}</div>
+          </div>
+          <button class="btn btn-nagad" onclick="navigator.clipboard.writeText('${NAGAD_NUMBER}'); showToast('নম্বর কপি হয়েছে!')">কপি</button>
+        </div>
+        <div class="form-group"><label>টাকার পরিমাণ (সর্বনিম্ন ১০০ ৳)</label><input id="depAmount" class="form-control" type="number" min="100" placeholder="১০০ বা তার বেশি" /></div>
+        <div class="form-group"><label>আপনার নগদ নম্বর</label><input id="depNumber" class="form-control" type="tel" placeholder="01XXXXXXXXX" /></div>
+        <div class="form-group"><label>Transaction ID (TrxID)</label><input id="depTrx" class="form-control" type="text" placeholder="ট্রানজেকশন আইডি লিখুন" /></div>
+        <button class="btn btn-nagad btn-full" onclick="submitDeposit()">ডিপোজিট রিকোয়েস্ট পাঠান</button>
+      `);
+    }
+
+    function submitDeposit() {
+      const amount = Number(document.getElementById('depAmount').value);
+      const number = document.getElementById('depNumber').value.trim();
+      const trx = document.getElementById('depTrx').value.trim();
+      if (amount < 100) return showToast('সর্বনিম্ন ডিপোজিট ১০০ টাকা!');
+      if (!number || !trx) return showToast('নম্বর এবং TrxID দিন!');
+      const user = getCurrentUser();
+      db.transactions.unshift({
+        id: 'TX' + Date.now().toString().slice(-6),
+        uid: user.uid, type: 'deposit', amount, method: 'Nagad',
+        number, trx, note: `Nagad: ${number} | Trx: ${trx}`, status: 'pending', date: new Date().toLocaleString('bn-BD')
+      });
+      saveDB(); closeModal(); showToast('ডিপোজিট রিকোয়েস্ট Firebase-এ পাঠানো হয়েছে!');
+    }
+
+    function openWithdrawModal() {
+      openModal('উইথড্র (Only Nagad)', `
+        <div class="only-nagad-banner">ONLY NAGAD</div>
+        <div class="form-group"><label>টাকার পরিমাণ (সর্বনিম্ন ১০০ ৳)</label><input id="wdAmount" class="form-control" type="number" min="100" placeholder="১০০ বা তার বেশি" /></div>
+        <div class="form-group"><label>আপনার নগদ নম্বর</label><input id="wdNumber" class="form-control" type="tel" placeholder="01XXXXXXXXX" /></div>
+        <button class="btn btn-nagad btn-full" onclick="submitWithdraw()">উইথড্র রিকোয়েস্ট পাঠান</button>
+      `);
+    }
+
+    function submitWithdraw() {
+      const amount = Number(document.getElementById('wdAmount').value);
+      const number = document.getElementById('wdNumber').value.trim();
+      const user = getCurrentUser();
+      if (amount < 100) return showToast('সর্বনিম্ন উইথড্র ১০০ টাকা!');
+      if (!number) return showToast('আপনার নগদ নম্বর দিন!');
+      if (user.balance < amount) return showToast('পর্যাপ্ত ব্যালেন্স নেই!');
+      user.balance -= amount;
+      db.transactions.unshift({
+        id: 'TX' + Date.now().toString().slice(-6),
+        uid: user.uid, type: 'withdraw', amount, method: 'Nagad',
+        number, note: `Nagad Withdraw: ${number}`, status: 'pending', date: new Date().toLocaleString('bn-BD')
+      });
+      saveDB(); closeModal(); showToast('উইথড্র রিকোয়েস্ট পাঠানো হয়েছে!');
+    }
+
+    function updateShareCalc() {
+      const amt = Number(document.getElementById('shareAmount').value) || 0;
+      document.getElementById('shareCalcText').innerText = `মোট কাটা হবে: ৳ ${amt > 0 ? amt + 5 : 0} (শেয়ার ৳${amt} + চার্জ ৳৫)`;
+    }
+
+    function submitShareBalance() {
+      const q = document.getElementById('shareRecipient').value.trim().toLowerCase();
+      const amt = Number(document.getElementById('shareAmount').value);
+      const sender = getCurrentUser();
+      if (!q || amt <= 0) return showToast('প্রাপক ও টাকার পরিমাণ সঠিকভাবে দিন!');
+      const recipient = db.users.find(u => u.username.toLowerCase() === q || u.uid.toLowerCase() === q);
+      if (!recipient) return showToast('এই ইউজারনেম বা UID খুঁজে পাওয়া যায়নি!');
+      if (recipient.uid === sender.uid) return showToast('নিজের অ্যাকাউন্টে শেয়ার করা যাবে না!');
+      const total = amt + 5;
+      if (sender.balance < total) return showToast(`পর্যাপ্ত ব্যালেন্স নেই! প্রয়োজন ৳${total}`);
+
+      sender.balance -= total;
+      recipient.balance = Number(recipient.balance || 0) + amt;
+      db.transactions.unshift({
+        id: 'TX' + Date.now().toString().slice(-6),
+        uid: sender.uid, type: 'share', amount: total, method: 'Wallet',
+        note: `শেয়ার -> ${recipient.uid} (চার্জ ৫৳)`, status: 'approved', date: new Date().toLocaleString('bn-BD')
+      });
+      document.getElementById('shareRecipient').value = '';
+      document.getElementById('shareAmount').value = '';
+      updateShareCalc();
+      saveDB();
+      showToast(`সফলভাবে ৳${amt} শেয়ার হয়েছে! (চার্জ ৫৳)`);
+    }
+
+    function setResultTab(tab) {
+      currentResultTab = tab;
+      document.getElementById('tabMyMatches').classList.toggle('active', tab === 'my');
+      document.getElementById('tabAllMatches').classList.toggle('active', tab === 'all');
+      renderResults();
+    }
+
+    function renderResults() {
+      const q = (document.getElementById('resultSearch').value || '').toLowerCase();
+      const user = getCurrentUser();
+      let list = currentResultTab === 'my'
+        ? db.matches.filter(m => normalizeArray(m.players).includes(user.uid))
+        : db.matches;
+      if (q) list = list.filter(m => m.id.toLowerCase().includes(q) || m.title.toLowerCase().includes(q));
+      const box = document.getElementById('resultsList');
+      if (!list.length) {
+        box.innerHTML = `<div class="card" style="text-align:center; background:#ecfeff; color:#0e7490;">কোনো রেজাল্ট পাওয়া যায়নি। আপনার রেজাল্ট দেখতে ম্যাচ জয়েন ও শেষ করুন!</div>`;
+        return;
+      }
+      box.innerHTML = list.map(m => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${m.title}</strong>
+            <span class="uid-badge" style="margin:0;">#${m.id}</span>
+          </div>
+          <div style="font-size:13px; color:var(--muted); margin-top:4px;">${m.map} | ${m.timeText}</div>
+          <div style="margin-top:8px; font-size:13px;">উইন প্রাইজ: <strong>৳${m.winPrize}</strong> | পার কিল: <strong>৳${m.perKill}</strong></div>
+        </div>
+      `).join('');
+    }
+
+    function renderProfile() {
+      const user = getCurrentUser();
+      document.getElementById('profileAvatar').innerText = (user.name || 'U').charAt(0).toUpperCase();
+      document.getElementById('profileName').innerText = user.name;
+      document.getElementById('profileUsername').innerText = '@' + user.username;
+      document.getElementById('profilePhone').innerText = user.phone;
+      document.getElementById('profileUid').innerText = 'UID: ' + user.uid;
+      document.getElementById('statMatches').innerText = user.matchesPlayed || 0;
+      document.getElementById('statWins').innerText = user.wins || 0;
+      document.getElementById('statBalance').innerText = user.balance || 0;
+      document.getElementById('siteShareLink').value = window.location.href;
+    }
+
+    function copySiteLink() {
+      navigator.clipboard.writeText(window.location.href);
+      showToast('সাইটের লিংক কপি হয়েছে!');
+    }
+
+    function openAuthModal() {
+      openModal('লগইন / নতুন অ্যাকাউন্ট', `
+        <div class="form-group"><label>ফোন নম্বর বা ইউজারনেম</label><input id="authLoginId" class="form-control" placeholder="017... বা robiul" /></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><input id="authLoginPass" class="form-control" type="password" placeholder="পাসওয়ার্ড" /></div>
+        <button class="btn btn-primary btn-full" style="margin-bottom:14px;" onclick="loginUser()">লগইন করুন</button>
+        <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
+        <h4 style="margin-bottom:8px;">নতুন অ্যাকাউন্ট খুলুন</h4>
+        <div class="form-group"><label>নাম</label><input id="regName" class="form-control" placeholder="আপনার নাম" /></div>
+        <div class="form-group"><label>ইউজারনেম</label><input id="regUsername" class="form-control" placeholder="যেমন: tamim" /></div>
+        <div class="form-group"><label>ফোন নম্বর</label><input id="regPhone" class="form-control" placeholder="01XXXXXXXXX" /></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><input id="regPass" class="form-control" type="password" placeholder="পাসওয়ার্ড" /></div>
+        <button class="btn btn-success btn-full" onclick="registerUser()">রেজিস্ট্রেশন করুন</button>
+      `);
+    }
+
+    function loginUser() {
+      const id = document.getElementById('authLoginId').value.trim().toLowerCase();
+      const pass = document.getElementById('authLoginPass').value.trim();
+      const u = db.users.find(x => (x.phone === id || x.username.toLowerCase() === id) && x.password === pass);
+      if (!u) return showToast('ভুল নম্বর/ইউজারনেম বা পাসওয়ার্ড!');
+      localStorage.setItem(SESSION_KEY, u.uid);
+      closeModal(); renderAll(); showToast(`স্বাগতম, ${u.name}!`);
+    }
+
+    function registerUser() {
+      const name = document.getElementById('regName').value.trim();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPass').value.trim();
+      if (!name || !username || !phone || !password) return showToast('সব তথ্য পূরণ করুন!');
+      if (db.users.some(x => x.username === username || x.phone === phone)) return showToast('এই ইউজারনেম বা নম্বর আগেই ব্যবহৃত হয়েছে!');
+      const newUid = 'KB-' + Math.floor(1000 + Math.random() * 8999);
+      const newUser = { uid: newUid, name, username, phone, password, balance: 0, matchesPlayed: 0, wins: 0, joinedMatches: [] };
+      db.users.push(newUser);
+      localStorage.setItem(SESSION_KEY, newUid);
+      saveDB(); closeModal(); showToast(`অ্যাকাউন্ট তৈরি হয়েছে! UID: ${newUid}`);
+    }
+
+    function openEditInfoModal() {
+      const user = getCurrentUser();
+      openModal('তথ্য পরিবর্তন (Edit Info)', `
+        <div class="form-group"><label>আপনার নাম</label><input id="editNameInput" class="form-control" value="${user.name}" /></div>
+        <button class="btn btn-primary btn-full" onclick="saveEditInfo()">সেভ করুন</button>
+      `);
+    }
+
+    function saveEditInfo() {
+      const name = document.getElementById('editNameInput').value.trim();
+      if (!name) return showToast('নাম লিখুন!');
+      getCurrentUser().name = name;
+      saveDB(); closeModal(); showToast('নাম পরিবর্তন হয়েছে!');
+    }
+
+    function openChangePassModal() {
+      openModal('পাসওয়ার্ড পরিবর্তন', `
+        <div class="form-group"><label>নতুন পাসওয়ার্ড</label><input id="newPassInput" class="form-control" type="password" placeholder="নতুন পাসওয়ার্ড দিন" /></div>
+        <button class="btn btn-primary btn-full" onclick="saveChangePass()">আপডেট করুন</button>
+      `);
+    }
+
+    function saveChangePass() {
+      const p = document.getElementById('newPassInput').value.trim();
+      if (p.length < 4) return showToast('কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!');
+      getCurrentUser().password = p;
+      saveDB(); closeModal(); showToast('পাসওয়ার্ড পরিবর্তন হয়েছে!');
+    }
+
+    function openAdminGate() {
+      openModal('অ্যাডমিন লগইন', `
+        <div class="form-group"><label>অ্যাডমিন পাসওয়ার্ড দিন (ডিফল্ট: admin123)</label><input id="adminPassInput" class="form-control" type="password" placeholder="পাসওয়ার্ড" /></div>
+        <button class="btn btn-primary btn-full" onclick="verifyAdmin()">প্রবেশ করুন</button>
+      `);
+    }
+
+    function verifyAdmin() {
+      if (document.getElementById('adminPassInput').value === ADMIN_PASS) {
+        closeModal(); switchTab('admin');
+      } else {
+        showToast('ভুল অ্যাডমিন পাসওয়ার্ড!');
+      }
+    }
+
+    function openAddMatchModal(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      const defEntry = catId === 'free' ? 0 : 20;
+      openModal(`নতুন ম্যাচ: ${cat.bn}`, `
+        <div class="form-group"><label>ম্যাচ শিরোনাম</label><input id="mTitle" class="form-control" value="${cat.name} | 10:00 PM" /></div>
+        <div class="form-group"><label>ফরম্যাট ও ম্যাপ</label><input id="mMap" class="form-control" value="Solo · Mobile · Bermuda" /></div>
+        <div class="form-group"><label>এন্ট্রি ফি (৳)</label><input id="mEntry" class="form-control" type="number" value="${defEntry}" /></div>
+        <div class="form-group"><label>পার কিল (৳)</label><input id="mKill" class="form-control" type="number" value="5" /></div>
+        <div class="form-group"><label>উইন প্রাইজ (৳)</label><input id="mWin" class="form-control" type="number" value="100" /></div>
+        <div class="form-group"><label>সর্বোচ্চ প্লেয়ার</label><input id="mMax" class="form-control" type="number" value="${catId === 'br' ? 48 : 8}" /></div>
+        <button class="btn btn-primary btn-full" onclick="createMatch('${catId}')">ম্যাচ যোগ করুন</button>
+      `);
+    }
+
+    function createMatch(catId) {
+      db.matches.unshift({
+        id: Math.floor(100000 + Math.random() * 899999).toString(),
+        category: catId,
+        title: document.getElementById('mTitle').value,
+        map: document.getElementById('mMap').value,
+        entry: Number(document.getElementById('mEntry').value),
+        perKill: Number(document.getElementById('mKill').value),
+        winPrize: Number(document.getElementById('mWin').value),
+        maxPlayers: Number(document.getElementById('mMax').value),
+        players: [], timeText: new Date().toLocaleString('bn-BD'), status: 'OPEN', roomId: '', roomPass: ''
+      });
+      saveDB(); closeModal(); showToast('নতুন ম্যাচ Firebase-এ যুক্ত হয়েছে!');
+    }
+
+    function saveAnnouncement() {
+      const text = document.getElementById('adminAnnInput').value.trim();
+      if (!text) return showToast('ঘোষণা লিখুন!');
+      db.announcement = text;
+      saveDB(); showToast('ঘোষণা পাবলিশ হয়েছে!');
+    }
+
+    function renderAdmin() {
+      document.getElementById('adminAnnInput').value = db.announcement || '';
+      const pending = db.transactions.filter(t => t.status === 'pending');
+      document.getElementById('adminTxList').innerHTML = pending.length
+        ? pending.map(t => `
+          <div class="tx-item">
+            <div><strong>${t.type === 'deposit' ? 'ডিপোজিট' : 'উইথড্র'} ৳${t.amount}</strong><div style="font-size:12px;">${t.uid} | ${t.note}</div></div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-success" style="padding:6px 10px;" onclick="approveTx('${t.id}')">✓</button>
+              <button class="btn btn-danger" style="padding:6px 10px;" onclick="rejectTx('${t.id}')">✕</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div style="color:var(--muted); font-size:13px;">কোনো পেন্ডিং রিকোয়েস্ট নেই।</div>';
+
+      document.getElementById('adminMatchList').innerHTML = db.matches.map(m => `
+        <div class="tx-item">
+          <div><strong>${m.title}</strong><div style="font-size:12px;">#${m.id} | ফি: ৳${m.entry} | কিল: ৳${m.perKill} | উইন: ৳${m.winPrize}</div></div>
+          <button class="btn btn-outline" style="padding:6px 10px;" onclick="openEditMatchModal('${m.id}')">এডিট</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adminUserList').innerHTML = db.users.map(u => `
+        <div class="tx-item">
+          <div><strong>${u.name} (${u.uid})</strong><div style="font-size:12px;">${u.phone} | ব্যালেন্স: ৳${u.balance || 0}</div></div>
+          <button class="btn btn-outline" style="padding:6px 10px;" onclick="openAdminEditUser('${u.uid}')">এডিট</button>
+        </div>
+      `).join('');
+    }
+
+    function approveTx(id) {
+      const tx = db.transactions.find(t => t.id === id);
+      const user = db.users.find(u => u.uid === tx.uid);
+      if (tx.type === 'deposit' && user) user.balance = Number(user.balance || 0) + Number(tx.amount);
+      tx.status = 'approved';
+      saveDB(); showToast('রিকোয়েস্ট অ্যাপ্রুভ করা হয়েছে!');
+    }
+
+    function rejectTx(id) {
+      const tx = db.transactions.find(t => t.id === id);
+      const user = db.users.find(u => u.uid === tx.uid);
+      if (tx.type === 'withdraw' && user) user.balance = Number(user.balance || 0) + Number(tx.amount);
+      tx.status = 'rejected';
+      saveDB(); showToast('রিকোয়েস্ট বাতিল করা হয়েছে!');
+    }
+
+    function openEditMatchModal(id) {
+      const m = db.matches.find(x => x.id === id);
+      openModal('ম্যাচ এডিট করুন', `
+        <div class="form-group"><label>এন্ট্রি ফি (৳)</label><input id="emEntry" class="form-control" type="number" value="${m.entry}" /></div>
+        <div class="form-group"><label>পার কিল (৳)</label><input id="emKill" class="form-control" type="number" value="${m.perKill}" /></div>
+        <div class="form-group"><label>উইন প্রাইজ (৳)</label><input id="emWin" class="form-control" type="number" value="${m.winPrize}" /></div>
+        <div class="form-group"><label>Room ID</label><input id="emRoom" class="form-control" value="${m.roomId || ''}" /></div>
+        <div class="form-group"><label>Password</label><input id="emPass" class="form-control" value="${m.roomPass || ''}" /></div>
+        <button class="btn btn-primary btn-full" onclick="saveEditMatch('${id}')">সেভ করুন</button>
+      `);
+    }
+
+    function saveEditMatch(id) {
+      const m = db.matches.find(x => x.id === id);
+      m.entry = Number(document.getElementById('emEntry').value);
+      m.perKill = Number(document.getElementById('emKill').value);
+      m.winPrize = Number(document.getElementById('emWin').value);
+      m.roomId = document.getElementById('emRoom').value;
+      m.roomPass = document.getElementById('emPass').value;
+      saveDB(); closeModal(); showToast('ম্যাচ আপডেট হয়েছে!');
+    }
+
+    function openAdminEditUser(uid) {
+      const u = db.users.find(x => x.uid === uid);
+      openModal(`ইউজার এডিট: ${u.name}`, `
+        <div class="form-group"><label>ফোন নম্বর</label><input id="auPhone" class="form-control" value="${u.phone}" /></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><input id="auPass" class="form-control" value="${u.password}" /></div>
+        <div class="form-group"><label>ব্যালেন্স (৳)</label><input id="auBal" class="form-control" type="number" value="${u.balance || 0}" /></div>
+        <button class="btn btn-primary btn-full" onclick="saveAdminEditUser('${uid}')">আপডেট করুন</button>
+      `);
+    }
+
+    function saveAdminEditUser(uid) {
+      const u = db.users.find(x => x.uid === uid);
+      u.phone = document.getElementById('auPhone').value.trim();
+      u.password = document.getElementById('auPass').value.trim();
+      u.balance = Number(document.getElementById('auBal').value);
+      saveDB(); closeModal(); showToast('ইউজারের তথ্য আপডেট হয়েছে!');
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function renderAll() {
+      document.getElementById('announcementText').innerText = db.announcement || '';
+      renderCategories();
+      renderWallet();
+      renderProfile();
+      if (document.getElementById('page-matches').classList.contains('active')) renderMatches();
+      if (document.getElementById('page-results').classList.contains('active')) renderResults();
+      if (document.getElementById('page-admin').classList.contains('active')) renderAdmin();
+    }
+
+    DB_REF.on('value', (snap) => {
+      const remote = snap.val();
+      if (remote) {
+        db = {
+          announcement: remote.announcement || getDefaultDB().announcement,
+          users: normalizeArray(remote.users),
+          matches: normalizeArray(remote.matches),
+          transactions: normalizeArray(remote.transactions)
+        };
+        if (!db.users.length) db.users = getDefaultDB().users;
+        renderAll();
+      } else {
+        db = getDefaultDB();
+        DB_REF.set(db);
+        renderAll();
+      }
+    }, () => {
+      renderAll();
+      showToast('Firebase Rules চেক করুন (read/write চালু আছে কি না)।');
+    });
+  </script>
+</body>
+</html>
