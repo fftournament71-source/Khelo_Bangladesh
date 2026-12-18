@@ -144,7 +144,7 @@
       border-radius: 22px; padding: 20px; color: #fff; box-shadow: 0 12px 28px rgba(79,70,229,0.32); margin-bottom: 16px;
     }
     .wallet-bal-label { font-size: 12px; opacity: 0.85; font-weight: 600; }
-    .wallet-bal-val { font-size: 34px; font-weight: 700; margin: 4px 0 16px; }
+    .wallet-bal-val { font-size: 34px; font-weight: 700; margin: 4px 0 16px; font-variant-numeric: tabular-nums; }
     .wallet-btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .wallet-action-btn {
       background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28);
@@ -198,10 +198,54 @@
     }
     .profile-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
     .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
-    .profile-stats div { padding: 14px 6px; border-right: 1px solid var(--border); }
-    .profile-stats div:last-child { border-right: none; }
-    .profile-stats strong { display: block; font-size: 20px; color: var(--text); }
+    .profile-stats div { padding: 14px 6px; border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+    .profile-stats div:last-child { border-right: none; background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%); }
+    .profile-stats strong { display: block; font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .profile-stats .balance-stat-val { color: var(--primary-dark); font-size: 17px; letter-spacing: 0.2px; }
     .profile-stats span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    /* Telegram Join Popup Card */
+    .tg-popup-backdrop {
+      position: fixed; inset: 0; z-index: 280;
+      background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .tg-popup-backdrop.open { display: flex; }
+    .tg-popup-card {
+      width: 100%; max-width: 390px;
+      background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+      border-radius: 26px; padding: 22px 20px 20px; position: relative;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28); border: 1px solid #fde68a;
+      text-align: center; animation: fadeIn 0.22s ease;
+    }
+    .tg-close-x {
+      position: absolute; top: 14px; right: 14px;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .tg-brand-pill {
+      display: inline-block; padding: 4px 14px; border-radius: 99px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff;
+      font-weight: 700; font-size: 14px; margin-bottom: 8px;
+    }
+    .tg-popup-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .tg-popup-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .tg-action-btn {
+      width: 100%; border: none; border-radius: 16px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      color: #fff; font-size: 15px; font-weight: 700; text-decoration: none;
+      background: linear-gradient(135deg, #0088cc 0%, #0284c7 100%);
+      box-shadow: 0 10px 22px rgba(2, 132, 199, 0.28); margin-bottom: 12px;
+    }
+    .tg-action-left { display: flex; align-items: center; gap: 10px; }
+    .tg-ico-circle {
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.22);
+      display: grid; place-items: center; font-size: 17px;
+    }
+    .tg-close-btn {
+      width: 100%; border: 1.5px solid var(--border); background: #fff; color: var(--text);
+      border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
 
     .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .tx-item:last-child { border-bottom: none; }
@@ -283,6 +327,24 @@
         <div class="form-group"><label>পাসওয়ার্ড</label><input id="gatePass" class="form-control" type="password" placeholder="কমপক্ষে ৪ অক্ষর" /></div>
         <button class="btn btn-success btn-full" onclick="gateSignup()">অ্যাকাউন্ট খুলে প্রবেশ করুন</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 3. HOME TELEGRAM JOIN POPUP -->
+  <div id="telegramPopup" class="tg-popup-backdrop" onclick="if(event.target===this) closeTelegramPopup()">
+    <div class="tg-popup-card">
+      <button class="tg-close-x" onclick="closeTelegramPopup()">✕</button>
+      <div class="tg-brand-pill">খেলো বাংলাদেশ</div>
+      <div class="tg-popup-title">অফিসিয়াল টেলিগ্রাম গ্রুপ</div>
+      <div class="tg-popup-sub">রুম আইডি, আপডেট ও টুর্নামেন্টের খবর পেতে যুক্ত হন!</div>
+      <a class="tg-action-btn" href="https://t.me/+YWeXF2QBASVkYTZl" target="_blank" rel="noopener noreferrer" onclick="closeTelegramPopup()">
+        <span class="tg-action-left">
+          <span class="tg-ico-circle">✈️</span>
+          <span>টেলিগ্রাম গ্রুপে জয়েন করুন</span>
+        </span>
+        <span>↗</span>
+      </a>
+      <button class="tg-close-btn" onclick="closeTelegramPopup()">Close</button>
     </div>
   </div>
 
@@ -408,7 +470,7 @@
       <div class="profile-stats">
         <div><strong id="statMatches">0</strong><span>মোট খেলা ম্যাচ</span></div>
         <div><strong id="statWins">0</strong><span>জয় (WIN)</span></div>
-        <div><strong>৳<span id="statBalance">0</span></strong><span>ব্যালেন্স</span></div>
+        <div><strong id="statBalance" class="balance-stat-val">৳ 0.00</strong><span>ব্যালেন্স</span></div>
       </div>
     </div>
 
@@ -564,6 +626,19 @@
     let currentCategory = 'all';
     let currentResultTab = 'my';
 
+    function formatBDT(val) {
+      const num = Number(val || 0);
+      return Number.isInteger(num) ? `${num}` : num.toFixed(2);
+    }
+
+    function openTelegramPopup() {
+      document.getElementById('telegramPopup').classList.add('open');
+    }
+
+    function closeTelegramPopup() {
+      document.getElementById('telegramPopup').classList.remove('open');
+    }
+
     function normalizeArray(val) {
       if (!val) return [];
       return Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
@@ -591,6 +666,7 @@
       const user = getCurrentUser();
       if (!isAdminLoggedIn && !user) {
         gate.classList.add('open');
+        closeTelegramPopup();
       } else {
         gate.classList.remove('open');
       }
@@ -602,6 +678,7 @@
 
       if (id === ADMIN_EMAIL.toLowerCase() && pass === ADMIN_PASS) {
         isAdminLoggedIn = true;
+        closeTelegramPopup();
         syncAuthGate();
         switchTab('admin');
         showToast('অ্যাডমিন প্যানেলে স্বাগতম!');
@@ -615,6 +692,7 @@
       syncAuthGate();
       renderAll();
       switchTab('home');
+      openTelegramPopup();
       showToast(`স্বাগতম, ${u.name}!`);
     }
 
@@ -634,11 +712,13 @@
       syncAuthGate();
       renderAll();
       switchTab('home');
+      openTelegramPopup();
       showToast(`অ্যাকাউন্ট তৈরি হয়েছে! UID: ${newUid}`);
     }
 
     function logoutToGate() {
       isAdminLoggedIn = false;
+      closeTelegramPopup();
       localStorage.removeItem(SESSION_KEY);
       setAuthMode('login');
       syncAuthGate();
@@ -941,7 +1021,7 @@
       document.getElementById('profileUid').innerText = 'UID: ' + user.uid;
       document.getElementById('statMatches').innerText = user.matchesPlayed || 0;
       document.getElementById('statWins').innerText = user.wins || 0;
-      document.getElementById('statBalance').innerText = user.balance || 0;
+      document.getElementById('statBalance').innerText = `৳ ${formatBDT(user.balance)}`;
       document.getElementById('siteShareLink').value = window.location.href;
 
       const rooms = normalizeArray(db.roomAssignments).filter(r => r.uid === user.uid);
@@ -1215,11 +1295,17 @@
       if (document.getElementById('page-admin').classList.contains('active')) renderAdmin();
     }
 
+    let splashDone = false;
     function finishSplash() {
+      if (splashDone) return;
+      splashDone = true;
       const sp = document.getElementById('splashScreen');
       sp.classList.add('hide');
       setTimeout(() => sp.style.display = 'none', 360);
       syncAuthGate();
+      if (!isAdminLoggedIn && getCurrentUser() && document.getElementById('page-home').classList.contains('active')) {
+        openTelegramPopup();
+      }
     }
 
     DB_REF.on('value', (snap) => {
