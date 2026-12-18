@@ -248,7 +248,7 @@
     <small style="opacity:0.85;">লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</small>
   </div>
 
-  <!-- 2. ENTRY AUTH GATE (LOGIN / SIGN UP BEFORE ENTERING SITE) -->
+  <!-- 2. ENTRY AUTH GATE -->
   <div id="authGate">
     <div class="auth-card">
       <div class="auth-head">
@@ -264,12 +264,12 @@
 
       <div id="authLoginBox">
         <div class="form-group">
-          <label>ফোন নম্বর / ইউজারনেম / অ্যাডমিন জিমেইল</label>
-          <input id="gateLoginId" class="form-control" placeholder="017... অথবা mrajuan203@gmail.com" />
+          <label>ফোন নম্বর</label>
+          <input id="gateLoginId" class="form-control" type="text" inputmode="tel" autocomplete="username" placeholder="01XXXXXXXXX" />
         </div>
         <div class="form-group">
           <label>পাসওয়ার্ড</label>
-          <input id="gateLoginPass" class="form-control" type="password" placeholder="পাসওয়ার্ড লিখুন" />
+          <input id="gateLoginPass" class="form-control" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড লিখুন" />
         </div>
         <button class="btn btn-primary btn-full" onclick="gateLogin()">প্রবেশ করুন</button>
       </div>
@@ -277,7 +277,7 @@
       <div id="authSignupBox" style="display:none;">
         <div class="form-group"><label>আপনার নাম</label><input id="gateName" class="form-control" placeholder="নাম লিখুন" /></div>
         <div class="form-group"><label>ইউজারনেম</label><input id="gateUsername" class="form-control" placeholder="যেমন: tamim" /></div>
-        <div class="form-group"><label>ফোন নম্বর</label><input id="gatePhone" class="form-control" placeholder="01XXXXXXXXX" /></div>
+        <div class="form-group"><label>ফোন নম্বর</label><input id="gatePhone" class="form-control" type="tel" placeholder="01XXXXXXXXX" /></div>
         <div class="form-group"><label>পাসওয়ার্ড</label><input id="gatePass" class="form-control" type="password" placeholder="কমপক্ষে ৪ অক্ষর" /></div>
         <button class="btn btn-success btn-full" onclick="gateSignup()">অ্যাকাউন্ট খুলে প্রবেশ করুন</button>
       </div>
@@ -389,7 +389,7 @@
     <div id="resultsList"></div>
   </section>
 
-  <!-- PROFILE (NO LOGIN/SIGNUP BUTTON HERE) -->
+  <!-- PROFILE -->
   <section id="page-profile" class="page">
     <h2 class="section-title">প্রোফাইল</h2>
     <div class="profile-card">
@@ -436,7 +436,7 @@
       <button class="back-btn" onclick="logoutToGate()">←</button>
       <div>
         <h2 style="font-size:19px;">অ্যাডমিন প্যানেল</h2>
-        <small style="color:var(--muted);">mrajuan203@gmail.com</small>
+        <small style="color:var(--muted);">খেলো বাংলাদেশ কন্ট্রোল</small>
       </div>
     </div>
 
@@ -599,8 +599,8 @@
         return;
       }
 
-      const u = db.users.find(x => (x.phone === id || x.username.toLowerCase() === id) && x.password === pass);
-      if (!u) return showToast('ভুল তথ্য বা পাসওয়ার্ড!');
+      const u = db.users.find(x => x.phone === id && x.password === pass);
+      if (!u) return showToast('ভুল ফোন নম্বর বা পাসওয়ার্ড!');
       isAdminLoggedIn = false;
       localStorage.setItem(SESSION_KEY, u.uid);
       syncAuthGate();
