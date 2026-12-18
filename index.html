@@ -1087,7 +1087,10 @@
       document.getElementById('adminMatchList').innerHTML = db.matches.map(m => `
         <div class="tx-item">
           <div><strong>${m.title}</strong><div style="font-size:12px;">#${m.id} | ফি: ৳${m.entry} | কিল: ৳${m.perKill} | উইন: ৳${m.winPrize}</div></div>
-          <button class="btn btn-outline" style="padding:6px 10px;" onclick="openEditMatchModal('${m.id}')">এডিট</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline" style="padding:6px 10px;" onclick="openEditMatchModal('${m.id}')">এডিট</button>
+            <button class="btn btn-danger" style="padding:6px 10px;" onclick="deleteMatch('${m.id}')">ডিলিট</button>
+          </div>
         </div>
       `).join('');
 
@@ -1097,6 +1100,26 @@
           <button class="btn btn-outline" style="padding:6px 10px;" onclick="openAdminEditUser('${u.uid}')">এডিট</button>
         </div>
       `).join('');
+    }
+
+    function deleteMatch(id) {
+      if (!isAdminLoggedIn) return syncAuthGate();
+      const m = db.matches.find(x => x.id === id);
+      if (!m) return;
+      if (!confirm(`"${m.title}" (#${m.id}) ম্যাচটি কি সত্যিই ডিলিট করতে চান?`)) return;
+
+      db.matches = db.matches.filter(x => x.id !== id);
+      db.joinedEntries = normalizeArray(db.joinedEntries).filter(j => j.matchId !== id);
+      db.roomAssignments = normalizeArray(db.roomAssignments).filter(r => r.matchId !== id);
+      db.users.forEach(u => {
+        u.joinedMatches = normalizeArray(u.joinedMatches).filter(mid => mid !== id);
+      });
+
+      saveDB();
+      renderAdmin();
+      renderCategories();
+      renderMatches();
+      showToast(`ম্যাচ #${id} ডিলিট করা হয়েছে!`);
     }
 
     function approveTx(id) {
@@ -1122,6 +1145,7 @@
         <div class="form-group"><label>পার কিল (৳)</label><input id="emKill" class="form-control" type="number" value="${m.perKill}" /></div>
         <div class="form-group"><label>উইন প্রাইজ (৳)</label><input id="emWin" class="form-control" type="number" value="${m.winPrize}" /></div>
         <button class="btn btn-primary btn-full" onclick="saveEditMatch('${id}')">সেভ করুন</button>
+        <button class="btn btn-danger btn-full" style="margin-top:8px;" onclick="closeModal(); deleteMatch('${id}')">এই ম্যাচ ডিলিট করুন</button>
       `);
     }
 
