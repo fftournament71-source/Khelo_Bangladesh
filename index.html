@@ -96,7 +96,27 @@
       box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s; border: 1px solid var(--border);
     }
     .cat-card:active { transform: scale(0.97); }
-    .cat-banner { height: 104px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+    .cat-banner {
+      height: 104px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .cat-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.72) 100%);
+    }
+    .cat-banner > * {
+      position: relative;
+      z-index: 1;
+    }
     .cat-badge { align-self: flex-start; font-size: 10px; font-weight: 700; background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 99px; }
     .cat-banner-title { font-size: 16px; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.45); line-height: 1.1; }
     .cat-label { padding: 12px 10px; text-align: center; font-weight: 700; font-size: 14px; color: var(--text); }
@@ -585,17 +605,17 @@
     const SESSION_KEY = 'khelo_bd_session_uid';
 
     const CATEGORIES = [
-      { id: 'br', name: 'BR MATCH', bn: 'বিআর ম্যাচ', grad: 'linear-gradient(135deg,#0f172a,#b91c1c)' },
-      { id: 'survival', name: 'BR SURVIVAL', bn: 'বিআর সারভাইভাল', grad: 'linear-gradient(135deg,#312e81,#6366f1)' },
-      { id: 'proleague', name: 'PROLEAGUE MATCH', bn: 'প্রোলিগ ম্যাচ', grad: 'linear-gradient(135deg,#0284c7,#7c3aed)' },
-      { id: 'cs', name: 'CLASH SQUAD', bn: 'ক্ল্যাশ স্কোয়াড', grad: 'linear-gradient(135deg,#c2410c,#f59e0b)' },
-      { id: 'katana', name: 'KATANA VS KATANA', bn: 'কাতানা বনাম কাতানা', grad: 'linear-gradient(135deg,#581c87,#ec4899)' },
-      { id: 'cs1v1', name: 'CS | 1V1', bn: 'সিএস | ১ বনাম ১', grad: 'linear-gradient(135deg,#1d4ed8,#06b6d4)' },
-      { id: 'cs2v2', name: 'CS | 2V2', bn: 'সিএস | ২ বনাম ২', grad: 'linear-gradient(135deg,#4338ca,#a855f7)' },
-      { id: 'lonewolf', name: 'LONE WOLF', bn: 'লোন ওল্ফ', grad: 'linear-gradient(135deg,#0f766e,#10b981)' },
-      { id: 'losetowin', name: 'LOSE TO WIN', bn: 'লুজ টু উইন', grad: 'linear-gradient(135deg,#334155,#3b82f6)' },
-      { id: 'lw1v1', name: 'LONE WOLF 1V1', bn: 'লোন ওল্ফ ১ বনাম ১', grad: 'linear-gradient(135deg,#701a75,#f43f5e)' },
-      { id: 'free', name: 'FREE MATCH', bn: 'ফ্রি ম্যাচ', grad: 'linear-gradient(135deg,#059669,#38bdf8)' }
+      { id: 'br', name: 'BR MATCH', bn: 'বিআর ম্যাচ', grad: 'linear-gradient(135deg,#0f172a,#b91c1c)', img: 'assets/br.jpg' },
+      { id: 'survival', name: 'BR SURVIVAL', bn: 'বিআর সারভাইভাল', grad: 'linear-gradient(135deg,#312e81,#6366f1)', img: 'assets/survival.jpg' },
+      { id: 'proleague', name: 'PROLEAGUE MATCH', bn: 'প্রোলিগ ম্যাচ', grad: 'linear-gradient(135deg,#0284c7,#7c3aed)', img: 'assets/proleague.jpg' },
+      { id: 'cs', name: 'CLASH SQUAD', bn: 'ক্ল্যাশ স্কোয়াড', grad: 'linear-gradient(135deg,#c2410c,#f59e0b)', img: 'assets/cs.jpg' },
+      { id: 'katana', name: 'KATANA VS KATANA', bn: 'কাতানা বনাম কাতানা', grad: 'linear-gradient(135deg,#581c87,#ec4899)', img: 'assets/katana.jpg' },
+      { id: 'cs1v1', name: 'CS | 1V1', bn: 'সিএস | ১ বনাম ১', grad: 'linear-gradient(135deg,#1d4ed8,#06b6d4)', img: 'assets/cs1v1.jpg' },
+      { id: 'cs2v2', name: 'CS | 2V2', bn: 'সিএস | ২ বনাম ২', grad: 'linear-gradient(135deg,#4338ca,#a855f7)', img: 'assets/cs2v2.jpg' },
+      { id: 'lonewolf', name: 'LONE WOLF', bn: 'লোন ওল্ফ', grad: 'linear-gradient(135deg,#0f766e,#10b981)', img: 'assets/lonewolf.jpg' },
+      { id: 'losetowin', name: 'LOSE TO WIN', bn: 'লুজ টু উইন', grad: 'linear-gradient(135deg,#334155,#3b82f6)', img: 'assets/losetowin.jpg' },
+      { id: 'lw1v1', name: 'LONE WOLF 1V1', bn: 'লোন ওল্ফ ১ বনাম ১', grad: 'linear-gradient(135deg,#701a75,#f43f5e)', img: 'assets/lw1v1.jpg' },
+      { id: 'free', name: 'FREE MATCH', bn: 'ফ্রি ম্যাচ', grad: 'linear-gradient(135deg,#059669,#38bdf8)', img: 'assets/free.jpg' }
     ];
 
     function getDefaultDB() {
@@ -752,9 +772,12 @@
       const grid = document.getElementById('categoryGrid');
       grid.innerHTML = CATEGORIES.map(c => {
         const count = db.matches.filter(m => m.category === c.id).length;
+        const bgStyle = c.img
+          ? `background-image: url('${c.img}'), ${c.grad};`
+          : `background: ${c.grad};`;
         return `
           <div class="cat-card" onclick="openCategory('${c.id}')">
-            <div class="cat-banner" style="background:${c.grad}">
+            <div class="cat-banner" style="${bgStyle}">
               <span class="cat-badge">${count} ম্যাচ</span>
               <div class="cat-banner-title">${c.name}</div>
             </div>
