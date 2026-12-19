@@ -24,7 +24,36 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
-    body { background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 90px; box-shadow: 0 0 40px rgba(0,0,0,0.08); }
+    body {
+      background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto;
+      min-height: 100vh; position: relative; padding-bottom: 90px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.08);
+    }
+
+    /* Blurred character background on all pages except Wallet */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background:
+        linear-gradient(180deg, rgba(244, 246, 251, 0.84) 0%, rgba(244, 246, 251, 0.90) 100%),
+        url('assets/bg-character.png') center 35% / cover no-repeat;
+      filter: blur(5px);
+      transform: scale(1.04);
+      opacity: 0.36;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.2s ease;
+    }
+    body[data-active-page="wallet"]::before {
+      opacity: 0;
+    }
+    body > *:not(#splashScreen):not(#toast) {
+      position: relative;
+      z-index: 1;
+    }
 
     /* Splash & Auth Gate */
     #splashScreen {
@@ -41,18 +70,14 @@
       overflow: hidden; display: grid; place-items: center;
       box-shadow: 0 18px 40px rgba(0,0,0,0.32);
     }
-    .splash-logo img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .splash-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .auth-logo {
       width: 74px; height: 74px; border-radius: 50%;
       overflow: hidden; margin: 0 auto 10px;
       border: 2px solid var(--primary-soft);
       box-shadow: 0 10px 24px rgba(79,70,229,0.22);
     }
-    .auth-logo img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .auth-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .loader-ring {
       width: 34px; height: 34px; border: 4px solid rgba(255,255,255,0.25);
       border-top-color: #fff; border-radius: 50%; animation: spin 0.85s linear infinite;
@@ -183,7 +208,6 @@
       letter-spacing: 1px; margin-bottom: 14px;
     }
 
-    /* New Nagad Deposit/Withdraw Modal Styles */
     .nagad-hero-card {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 55%, #9f1239 100%);
       color: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
@@ -268,6 +292,18 @@
     .refer-stat-box span { font-size: 12px; color: var(--muted); font-weight: 600; }
     .ref-banner { background: #eef2ff; border: 1px solid #c7d2fe; color: var(--primary-dark); padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
 
+    .history-filter-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+    }
+    .history-chip {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 99px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .history-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tx-amt-plus { color: #047857; }
+    .tx-amt-minus { color: #b91c1c; }
+
     /* Telegram Join Popup Card */
     .tg-popup-backdrop {
       position: fixed; inset: 0; z-index: 280;
@@ -340,7 +376,7 @@
     }
   </style>
 </head>
-<body>
+<body data-active-page="home">
 
   <!-- 1. SPLASH & LOADING SCREEN -->
   <div id="splashScreen">
@@ -571,6 +607,22 @@
       </a>
     </div>
 
+    <!-- ALL HISTORY SECTION -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong>📜 All History</strong>
+        <span style="font-size:12px; color:var(--primary); font-weight:700;">সকল লেনদেন</span>
+      </div>
+      <div class="history-filter-row">
+        <button type="button" class="history-chip active" data-hfilter="all" onclick="setProfileHistoryFilter('all')">সব</button>
+        <button type="button" class="history-chip" data-hfilter="deposit" onclick="setProfileHistoryFilter('deposit')">ডিপোজিট</button>
+        <button type="button" class="history-chip" data-hfilter="withdraw" onclick="setProfileHistoryFilter('withdraw')">উইথড্র</button>
+        <button type="button" class="history-chip" data-hfilter="match" onclick="setProfileHistoryFilter('match')">ম্যাচ/প্রফিট</button>
+        <button type="button" class="history-chip" data-hfilter="refer_bonus" onclick="setProfileHistoryFilter('refer_bonus')">রেফার বোনাস</button>
+      </div>
+      <div id="profileAllHistoryList"></div>
+    </div>
+
     <button class="btn btn-danger btn-full" onclick="logoutToGate()">লগআউট</button>
   </section>
 
@@ -707,6 +759,7 @@
     let isAdminLoggedIn = false;
     let currentCategory = 'all';
     let currentResultTab = 'my';
+    let currentHistoryFilter = 'all';
 
     function formatBDT(val) {
       const num = Number(val || 0);
@@ -867,6 +920,7 @@
         syncAuthGate();
         return;
       }
+      document.body.dataset.activePage = tab;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       const target = document.getElementById('page-' + tab);
       if (target) target.classList.add('active');
@@ -1277,6 +1331,60 @@
       `).join('');
     }
 
+    function setProfileHistoryFilter(filter) {
+      currentHistoryFilter = filter;
+      document.querySelectorAll('.history-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.hfilter === filter);
+      });
+      renderProfileAllHistory();
+    }
+
+    function getTxMeta(type) {
+      if (type === 'deposit') return { label: 'ডিপোজিট', sign: '+', cls: 'tx-amt-plus' };
+      if (type === 'withdraw') return { label: 'উইথড্র (উত্তোলন)', sign: '-', cls: 'tx-amt-minus' };
+      if (type === 'entry') return { label: 'ম্যাচ জয়েন (কাটা)', sign: '-', cls: 'tx-amt-minus' };
+      if (type === 'win') return { label: 'ম্যাচ প্রফিট (WIN)', sign: '+', cls: 'tx-amt-plus' };
+      if (type === 'refer_bonus') return { label: 'রেফার বোনাস', sign: '+', cls: 'tx-amt-plus' };
+      if (type === 'share') return { label: 'ব্যালেন্স শেয়ার', sign: '-', cls: 'tx-amt-minus' };
+      return { label: 'লেনদেন', sign: '', cls: '' };
+    }
+
+    function renderProfileAllHistory() {
+      const user = getCurrentUser();
+      const box = document.getElementById('profileAllHistoryList');
+      if (!user || !box) return;
+
+      let list = normalizeArray(db.transactions).filter(t => t.uid === user.uid);
+      if (currentHistoryFilter === 'match') {
+        list = list.filter(t => t.type === 'entry' || t.type === 'win');
+      } else if (currentHistoryFilter !== 'all') {
+        list = list.filter(t => t.type === currentHistoryFilter);
+      }
+
+      if (!list.length) {
+        box.innerHTML = `<div style="font-size:13px; color:var(--muted); text-align:center; padding:12px 0;">এই ক্যাটাগরিতে কোনো হিস্টোরি নেই।</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(t => {
+        const meta = getTxMeta(t.type);
+        const statusText = t.status === 'approved' ? 'অ্যাপ্রুভড' : t.status === 'rejected' ? 'বাতিল' : 'পেন্ডিং';
+        return `
+          <div class="tx-item">
+            <div>
+              <strong>${meta.label}</strong>
+              <div style="font-size:12px; color:var(--muted);">${t.note || ''}</div>
+              <div style="font-size:11px; color:var(--muted);">${t.date || ''}</div>
+            </div>
+            <div style="text-align:right;">
+              <strong class="${meta.cls}">${meta.sign}৳${formatBDT(t.amount)}</strong><br>
+              <span class="tx-badge tx-${t.status || 'pending'}">${statusText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderProfile() {
       const user = getCurrentUser();
       if (!user) return;
@@ -1310,6 +1418,8 @@
           </div>
         `).join('');
       }
+
+      renderProfileAllHistory();
     }
 
     function copyReferLink() {
