@@ -182,6 +182,78 @@
       letter-spacing: 1px; margin-bottom: 14px;
     }
 
+    /* New Nagad Deposit/Withdraw Modal Styles */
+    .nagad-hero-card {
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 55%, #9f1239 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.24);
+    }
+    .nagad-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-bottom: 8px;
+    }
+    .nagad-num-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .nagad-num-val {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .copy-pill-btn {
+      border: none;
+      background: #fff;
+      color: #be123c;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .quick-amt-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .quick-amt-btn {
+      border: 1.5px solid #fecdd3;
+      background: #fff1f2;
+      color: #be123c;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .quick-amt-btn.active {
+      background: #e11d48;
+      color: #fff;
+      border-color: #e11d48;
+    }
+    .modal-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     .share-hero {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       border-radius: 20px; padding: 20px; color: #fff; margin-bottom: 16px;
@@ -456,7 +528,7 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <strong>সাম্প্রতিক লেনদেন</strong>
-        <span style="font-size:12px; color:var(--primary); font-weight:700;">সর্বনিম্ন ১০০ ৳</span>
+        <span style="font-size:12px; color:var(--primary); font-weight:700;">সর্বনিম্ন ২০ ৳</span>
       </div>
       <div id="transactionList"></div>
     </div>
@@ -538,7 +610,7 @@
       <div id="profileRoomList"></div>
     </div>
 
-    <!-- REFER SECTION (REPLACES SHARE LINK) -->
+    <!-- REFER SECTION -->
     <div class="card">
       <strong style="display:block; margin-bottom:6px;">🎁 রেফার (Refer)</strong>
       <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
@@ -653,6 +725,7 @@
     const ADMIN_PASS = 'Robiul11554';
     const SESSION_KEY = 'khelo_bd_session_uid';
     const REFER_BONUS_BDT = 5;
+    const MIN_TRANSACTION_BDT = 20;
 
     const CATEGORIES = [
       { id: 'br', name: 'BR MATCH', bn: 'বিআর ম্যাচ', mode: 'solo', grad: 'linear-gradient(135deg,#0f172a,#b91c1c)', img: 'assets/br.jpg' },
@@ -670,7 +743,7 @@
 
     function getDefaultDB() {
       return {
-        announcement: 'স্বাগতম খেলো বাংলাদেশ-এ! শুধুমাত্র নগদ (01773170184) দিয়ে ডিপোজিট ও উইথড্র করুন।',
+        announcement: 'স্বাগতম খেলো বাংলাদেশ-এ! শুধুমাত্র নগদ (01773170184) দিয়ে সর্বনিম্ন ২০ টাকা ডিপোজিট ও উইথড্র করুন।',
         users: [
           { uid: 'KB-1001', name: 'রবিউল হাসান', username: 'robiul', phone: '01773170184', password: '1234', balance: 250, matchesPlayed: 0, wins: 0, joinedMatches: [], referredBy: '', referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false },
           { uid: 'KB-1002', name: 'সাকিব আহমেদ', username: 'sakib', phone: '01811223344', password: '1234', balance: 100, matchesPlayed: 1, wins: 0, joinedMatches: [], referredBy: '', referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false }
@@ -1110,16 +1183,52 @@
       `).join('');
     }
 
+    function setQuickDepositAmount(amount, btnEl) {
+      const input = document.getElementById('depAmount');
+      if (input) input.value = amount;
+      document.querySelectorAll('.quick-amt-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    }
+
     function openDepositModal() {
-      openModal('ডিপোজিট (Only Nagad)', `
-        <div class="only-nagad-banner">ONLY NAGAD</div>
-        <div class="card" style="background:#fff1f2; border:1px solid #fecdd3; display:flex; justify-content:space-between; align-items:center;">
-          <div><small>নগদ Send Money নম্বর</small><div style="font-size:20px; font-weight:700; color:var(--nagad);">${NAGAD_NUMBER}</div></div>
-          <button class="btn btn-nagad" onclick="navigator.clipboard.writeText('${NAGAD_NUMBER}'); showToast('নম্বর কপি হয়েছে!')">কপি</button>
+      openModal('ডিপোজিট · Nagad', `
+        <div class="nagad-hero-card">
+          <div class="nagad-hero-top">
+            <span>ONLY NAGAD · SEND MONEY</span>
+            <span>সর্বনিম্ন ৳${MIN_TRANSACTION_BDT}</span>
+          </div>
+          <div class="nagad-num-row">
+            <div>
+              <div style="font-size:11px; opacity:0.85;">অফিসিয়াল নম্বর</div>
+              <div class="nagad-num-val">${NAGAD_NUMBER}</div>
+            </div>
+            <button type="button" class="copy-pill-btn" onclick="navigator.clipboard.writeText('${NAGAD_NUMBER}'); showToast('নম্বর কপি হয়েছে!')">কপি করুন</button>
+          </div>
         </div>
-        <div class="form-group"><label>টাকার পরিমাণ (সর্বনিম্ন ১০০ ৳)</label><input id="depAmount" class="form-control" type="number" min="100" placeholder="১০০ বা তার বেশি" /></div>
-        <div class="form-group"><label>আপনার নগদ নম্বর</label><input id="depNumber" class="form-control" type="tel" placeholder="01XXXXXXXXX" /></div>
-        <div class="form-group"><label>Transaction ID (TrxID)</label><input id="depTrx" class="form-control" type="text" placeholder="ট্রানজেকশন আইডি লিখুন" /></div>
+
+        <div class="form-group">
+          <label>টাকার পরিমাণ (সর্বনিম্ন ${MIN_TRANSACTION_BDT} ৳)</label>
+          <input id="depAmount" class="form-control" type="number" min="${MIN_TRANSACTION_BDT}" placeholder="২০ বা তার বেশি" />
+          <div class="quick-amt-grid">
+            <button type="button" class="quick-amt-btn" onclick="setQuickDepositAmount(20, this)">৳২০</button>
+            <button type="button" class="quick-amt-btn" onclick="setQuickDepositAmount(50, this)">৳৫০</button>
+            <button type="button" class="quick-amt-btn" onclick="setQuickDepositAmount(100, this)">৳১০০</button>
+            <button type="button" class="quick-amt-btn" onclick="setQuickDepositAmount(200, this)">৳২০০</button>
+            <button type="button" class="quick-amt-btn" onclick="setQuickDepositAmount(500, this)">৳৫০০</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>আপনার নগদ নম্বর</label>
+          <input id="depNumber" class="form-control" type="tel" placeholder="01XXXXXXXXX" />
+        </div>
+
+        <div class="form-group">
+          <label>Transaction ID (TrxID)</label>
+          <input id="depTrx" class="form-control" type="text" placeholder="ট্রানজেকশন আইডি লিখুন" />
+          <div class="modal-hint">টাকা পাঠানোর পর সঠিক TrxID দিলে অ্যাডমিন দ্রুত অ্যাপ্রুভ করবেন।</div>
+        </div>
+
         <button class="btn btn-nagad btn-full" onclick="submitDeposit()">ডিপোজিট রিকোয়েস্ট পাঠান</button>
       `);
     }
@@ -1130,7 +1239,7 @@
       const amount = Number(document.getElementById('depAmount').value);
       const number = document.getElementById('depNumber').value.trim();
       const trx = document.getElementById('depTrx').value.trim();
-      if (amount < 100) return showToast('সর্বনিম্ন ডিপোজিট ১০০ টাকা!');
+      if (amount < MIN_TRANSACTION_BDT) return showToast(`সর্বনিম্ন ডিপোজিট ${MIN_TRANSACTION_BDT} টাকা!`);
       if (!number || !trx) return showToast('নম্বর এবং TrxID দিন!');
       db.transactions.unshift({
         id: 'TX' + Date.now().toString().slice(-6),
@@ -1141,10 +1250,22 @@
     }
 
     function openWithdrawModal() {
-      openModal('উইথড্র (Only Nagad)', `
-        <div class="only-nagad-banner">ONLY NAGAD</div>
-        <div class="form-group"><label>টাকার পরিমাণ (সর্বনিম্ন ১০০ ৳)</label><input id="wdAmount" class="form-control" type="number" min="100" placeholder="১০০ বা তার বেশি" /></div>
-        <div class="form-group"><label>আপনার নগদ নম্বর</label><input id="wdNumber" class="form-control" type="tel" placeholder="01XXXXXXXXX" /></div>
+      openModal('উইথড্র · Nagad', `
+        <div class="nagad-hero-card">
+          <div class="nagad-hero-top">
+            <span>ONLY NAGAD · CASH OUT</span>
+            <span>সর্বনিম্ন ৳${MIN_TRANSACTION_BDT}</span>
+          </div>
+          <div style="font-size:13px; opacity:0.95;">আপনার ব্যক্তিগত নগদ নম্বরে উইথড্র রিকোয়েস্ট পাঠানো হবে।</div>
+        </div>
+        <div class="form-group">
+          <label>টাকার পরিমাণ (সর্বনিম্ন ${MIN_TRANSACTION_BDT} ৳)</label>
+          <input id="wdAmount" class="form-control" type="number" min="${MIN_TRANSACTION_BDT}" placeholder="২০ বা তার বেশি" />
+        </div>
+        <div class="form-group">
+          <label>আপনার নগদ নম্বর</label>
+          <input id="wdNumber" class="form-control" type="tel" placeholder="01XXXXXXXXX" />
+        </div>
         <button class="btn btn-nagad btn-full" onclick="submitWithdraw()">উইথড্র রিকোয়েস্ট পাঠান</button>
       `);
     }
@@ -1154,7 +1275,7 @@
       if (!user) return syncAuthGate();
       const amount = Number(document.getElementById('wdAmount').value);
       const number = document.getElementById('wdNumber').value.trim();
-      if (amount < 100) return showToast('সর্বনিম্ন উইথড্র ১০০ টাকা!');
+      if (amount < MIN_TRANSACTION_BDT) return showToast(`সর্বনিম্ন উইথড্র ${MIN_TRANSACTION_BDT} টাকা!`);
       if (!number) return showToast('আপনার নগদ নম্বর দিন!');
       if (user.balance < amount) return showToast('পর্যাপ্ত ব্যালেন্স নেই!');
       user.balance -= amount;
