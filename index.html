@@ -127,8 +127,13 @@
     }
     .match-cover {
       height: 128px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
-      color: #fff; background: linear-gradient(135deg, #1e1b4b, #4338ca, #7e22ce);
+      color: #fff; background-size: cover; background-position: center; position: relative;
     }
+    .match-cover::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(15,23,42,0.35) 0%, rgba(15,23,42,0.82) 100%);
+    }
+    .match-cover > * { position: relative; z-index: 1; }
     .match-cover-top { display: flex; justify-content: space-between; align-items: center; }
     .status-pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; text-transform: uppercase; }
     .status-open { background: #10b981; color: #fff; }
@@ -197,6 +202,15 @@
       padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
     }
 
+    .player-slot-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .player-slot-title {
+      font-size: 13px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px;
+    }
+    .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
     .pill-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
     .pill-tab {
       flex: 1; padding: 10px; border-radius: 99px; border: 1px solid var(--border);
@@ -223,6 +237,20 @@
     .profile-stats strong { display: block; font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .profile-stats .balance-stat-val { color: var(--primary-dark); font-size: 17px; letter-spacing: 0.2px; }
     .profile-stats span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .refer-stats-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .refer-stat-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; text-align: center;
+    }
+    .refer-stat-box strong { display: block; font-size: 20px; color: var(--primary-dark); }
+    .refer-stat-box span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .ref-banner {
+      background: #eef2ff; border: 1px solid #c7d2fe; color: var(--primary-dark);
+      padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px;
+    }
 
     /* Telegram Join Popup Card */
     .tg-popup-backdrop {
@@ -267,12 +295,18 @@
       border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
     }
 
-    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .tx-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
     .tx-item:last-child { border-bottom: none; }
     .tx-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
     .tx-pending { background: #fef3c7; color: #b45309; }
     .tx-approved { background: #d1fae5; color: #047857; }
     .tx-rejected { background: #fee2e2; color: #b91c1c; }
+
+    .player-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .player-tag {
+      font-size: 12px; background: #eef2ff; color: var(--primary-dark);
+      padding: 3px 8px; border-radius: 8px; font-weight: 600;
+    }
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
@@ -341,10 +375,12 @@
       </div>
 
       <div id="authSignupBox" style="display:none;">
+        <div id="signupRefBanner" class="ref-banner" style="display:none;"></div>
         <div class="form-group"><label>আপনার নাম</label><input id="gateName" class="form-control" placeholder="নাম লিখুন" /></div>
         <div class="form-group"><label>ইউজারনেম</label><input id="gateUsername" class="form-control" placeholder="যেমন: tamim" /></div>
         <div class="form-group"><label>ফোন নম্বর</label><input id="gatePhone" class="form-control" type="tel" placeholder="01XXXXXXXXX" /></div>
         <div class="form-group"><label>পাসওয়ার্ড</label><input id="gatePass" class="form-control" type="password" placeholder="কমপক্ষে ৪ অক্ষর" /></div>
+        <div class="form-group"><label>রেফার কোড (ঐচ্ছিক)</label><input id="gateRefCode" class="form-control" placeholder="যেমন: KB-1001" /></div>
         <button class="btn btn-success btn-full" onclick="gateSignup()">অ্যাকাউন্ট খুলে প্রবেশ করুন</button>
       </div>
     </div>
@@ -502,12 +538,25 @@
       <div id="profileRoomList"></div>
     </div>
 
+    <!-- REFER SECTION (REPLACES SHARE LINK) -->
     <div class="card">
-      <strong style="display:block; margin-bottom:6px;">🔗 সাইট শেয়ার করুন (Share)</strong>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">আপনার বন্ধুদের সাথে খেলো বাংলাদেশ সাইটের লিংক শেয়ার করুন:</p>
+      <strong style="display:block; margin-bottom:6px;">🎁 রেফার (Refer)</strong>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+        আপনার নিজস্ব রেফার লিংক দিয়ে কেউ অ্যাকাউন্ট খুলে প্রথম ডিপোজিট অ্যাপ্রুভ হলে আপনি পাবেন <strong>৫ টাকা বোনাস</strong>।
+      </p>
+      <div class="refer-stats-row">
+        <div class="refer-stat-box">
+          <strong id="statReferCount">0</strong>
+          <span>মোট রেফার</span>
+        </div>
+        <div class="refer-stat-box">
+          <strong id="statReferBonus">৳ 0</strong>
+          <span>রেফার বোনাস</span>
+        </div>
+      </div>
       <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <input id="siteShareLink" class="form-control" readonly />
-        <button class="btn btn-primary" onclick="copySiteLink()">কপি</button>
+        <input id="referLinkInput" class="form-control" readonly />
+        <button class="btn btn-primary" onclick="copyReferLink()">কপি</button>
       </div>
       <a class="btn btn-telegram btn-full" href="https://t.me/+YWeXF2QBASVkYTZl" target="_blank" rel="noopener noreferrer">
         ✈️ টেলিগ্রাম গ্রুপে জয়েন করুন
@@ -544,7 +593,7 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom:10px;">🎮 ম্যাচ জয়েন লিস্ট ও Room ID Pass</h3>
+      <h3 style="margin-bottom:10px;">🎮 ম্যাচ জয়েন লিস্ট (Game Name & UID) + Room Pass</h3>
       <div id="adminJoinedList"></div>
     </div>
 
@@ -603,32 +652,33 @@
     const ADMIN_EMAIL = 'mrajuan203@gmail.com';
     const ADMIN_PASS = 'Robiul11554';
     const SESSION_KEY = 'khelo_bd_session_uid';
+    const REFER_BONUS_BDT = 5;
 
     const CATEGORIES = [
-      { id: 'br', name: 'BR MATCH', bn: 'বিআর ম্যাচ', grad: 'linear-gradient(135deg,#0f172a,#b91c1c)', img: 'assets/br.jpg' },
-      { id: 'survival', name: 'BR SURVIVAL', bn: 'বিআর সারভাইভাল', grad: 'linear-gradient(135deg,#312e81,#6366f1)', img: 'assets/survival.jpg' },
-      { id: 'proleague', name: 'PROLEAGUE MATCH', bn: 'প্রোলিগ ম্যাচ', grad: 'linear-gradient(135deg,#0284c7,#7c3aed)', img: 'assets/proleague.jpg' },
-      { id: 'cs', name: 'CLASH SQUAD', bn: 'ক্ল্যাশ স্কোয়াড', grad: 'linear-gradient(135deg,#c2410c,#f59e0b)', img: 'assets/cs.jpg' },
-      { id: 'katana', name: 'KATANA VS KATANA', bn: 'কাতানা বনাম কাতানা', grad: 'linear-gradient(135deg,#581c87,#ec4899)', img: 'assets/katana.jpg' },
-      { id: 'cs1v1', name: 'CS | 1V1', bn: 'সিএস | ১ বনাম ১', grad: 'linear-gradient(135deg,#1d4ed8,#06b6d4)', img: 'assets/cs1v1.jpg' },
-      { id: 'cs2v2', name: 'CS | 2V2', bn: 'সিএস | ২ বনাম ২', grad: 'linear-gradient(135deg,#4338ca,#a855f7)', img: 'assets/cs2v2.jpg' },
-      { id: 'lonewolf', name: 'LONE WOLF', bn: 'লোন ওল্ফ', grad: 'linear-gradient(135deg,#0f766e,#10b981)', img: 'assets/lonewolf.jpg' },
-      { id: 'losetowin', name: 'LOSE TO WIN', bn: 'লুজ টু উইন', grad: 'linear-gradient(135deg,#334155,#3b82f6)', img: 'assets/losetowin.jpg' },
-      { id: 'lw1v1', name: 'LONE WOLF 1V1', bn: 'লোন ওল্ফ ১ বনাম ১', grad: 'linear-gradient(135deg,#701a75,#f43f5e)', img: 'assets/lw1v1.jpg' },
-      { id: 'free', name: 'FREE MATCH', bn: 'ফ্রি ম্যাচ', grad: 'linear-gradient(135deg,#059669,#38bdf8)', img: 'assets/free.jpg' }
+      { id: 'br', name: 'BR MATCH', bn: 'বিআর ম্যাচ', mode: 'solo', grad: 'linear-gradient(135deg,#0f172a,#b91c1c)', img: 'assets/br.jpg' },
+      { id: 'survival', name: 'BR SURVIVAL', bn: 'বিআর সারভাইভাল', mode: 'solo', grad: 'linear-gradient(135deg,#312e81,#6366f1)', img: 'assets/survival.jpg' },
+      { id: 'proleague', name: 'PROLEAGUE MATCH', bn: 'প্রোলিগ ম্যাচ', mode: 'squad', grad: 'linear-gradient(135deg,#0284c7,#7c3aed)', img: 'assets/proleague.jpg' },
+      { id: 'cs', name: 'CLASH SQUAD', bn: 'ক্ল্যাশ স্কোয়াড', mode: 'squad', grad: 'linear-gradient(135deg,#c2410c,#f59e0b)', img: 'assets/cs.jpg' },
+      { id: 'katana', name: 'KATANA VS KATANA', bn: 'কাতানা বনাম কাতানা', mode: 'solo', grad: 'linear-gradient(135deg,#581c87,#ec4899)', img: 'assets/katana.jpg' },
+      { id: 'cs1v1', name: 'CS | 1V1', bn: 'সিএস | ১ বনাম ১', mode: 'solo', grad: 'linear-gradient(135deg,#1d4ed8,#06b6d4)', img: 'assets/cs1v1.jpg' },
+      { id: 'cs2v2', name: 'CS | 2V2', bn: 'সিএস | ২ বনাম ২', mode: 'duo', grad: 'linear-gradient(135deg,#4338ca,#a855f7)', img: 'assets/cs2v2.jpg' },
+      { id: 'lonewolf', name: 'LONE WOLF', bn: 'লোন ওল্ফ', mode: 'duo', grad: 'linear-gradient(135deg,#0f766e,#10b981)', img: 'assets/lonewolf.jpg' },
+      { id: 'losetowin', name: 'LOSE TO WIN', bn: 'লুজ টু উইন', mode: 'solo', grad: 'linear-gradient(135deg,#334155,#3b82f6)', img: 'assets/losetowin.jpg' },
+      { id: 'lw1v1', name: 'LONE WOLF 1V1', bn: 'লোন ওল্ফ ১ বনাম ১', mode: 'solo', grad: 'linear-gradient(135deg,#701a75,#f43f5e)', img: 'assets/lw1v1.jpg' },
+      { id: 'free', name: 'FREE MATCH', bn: 'ফ্রি ম্যাচ', mode: 'solo', grad: 'linear-gradient(135deg,#059669,#38bdf8)', img: 'assets/free.jpg' }
     ];
 
     function getDefaultDB() {
       return {
         announcement: 'স্বাগতম খেলো বাংলাদেশ-এ! শুধুমাত্র নগদ (01773170184) দিয়ে ডিপোজিট ও উইথড্র করুন।',
         users: [
-          { uid: 'KB-1001', name: 'রবিউল হাসান', username: 'robiul', phone: '01773170184', password: '1234', balance: 250, matchesPlayed: 0, wins: 0, joinedMatches: [] },
-          { uid: 'KB-1002', name: 'সাকিব আহমেদ', username: 'sakib', phone: '01811223344', password: '1234', balance: 100, matchesPlayed: 1, wins: 0, joinedMatches: [] }
+          { uid: 'KB-1001', name: 'রবিউল হাসান', username: 'robiul', phone: '01773170184', password: '1234', balance: 250, matchesPlayed: 0, wins: 0, joinedMatches: [], referredBy: '', referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false },
+          { uid: 'KB-1002', name: 'সাকিব আহমেদ', username: 'sakib', phone: '01811223344', password: '1234', balance: 100, matchesPlayed: 1, wins: 0, joinedMatches: [], referredBy: '', referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false }
         ],
         matches: [
-          { id: '264250', category: 'br', title: 'SOLO MATCH | 9:00 PM', map: 'Solo · Mobile · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 48, players: [], timeText: '18 Dec 2026, 09:00 PM', status: 'OPEN', roomId: '', roomPass: '' },
-          { id: '291499', category: 'cs', title: 'CLASH SQUAD | 9:30 PM', map: 'Squad · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 8, players: [], timeText: '18 Dec 2026, 09:30 PM', status: 'OPEN', roomId: '', roomPass: '' },
-          { id: '301122', category: 'free', title: 'SPECIAL FREE MATCH', map: 'Solo · Bermuda', entry: 0, perKill: 2, winPrize: 50, maxPlayers: 48, players: [], timeText: '18 Dec 2026, 10:00 PM', status: 'OPEN', roomId: '', roomPass: '' }
+          { id: '264250', category: 'br', mode: 'solo', title: 'SOLO MATCH | 9:00 PM', map: 'Solo · Mobile · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 48, players: [], timeText: '19 Dec 2026, 09:00 PM', status: 'OPEN', roomId: '', roomPass: '' },
+          { id: '291499', category: 'cs', mode: 'squad', title: 'CLASH SQUAD | 9:30 PM', map: 'Squad · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 8, players: [], timeText: '19 Dec 2026, 09:30 PM', status: 'OPEN', roomId: '', roomPass: '' },
+          { id: '301122', category: 'free', mode: 'solo', title: 'SPECIAL FREE MATCH', map: 'Solo · Bermuda', entry: 0, perKill: 2, winPrize: 50, maxPlayers: 48, players: [], timeText: '19 Dec 2026, 10:00 PM', status: 'OPEN', roomId: '', roomPass: '' }
         ],
         joinedEntries: [],
         roomAssignments: [],
@@ -649,6 +699,33 @@
     function formatBDT(val) {
       const num = Number(val || 0);
       return Number.isInteger(num) ? `${num}` : num.toFixed(2);
+    }
+
+    function getReferralCodeFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = (params.get('ref') || '').trim().toUpperCase();
+      if (ref) return ref;
+      const hash = window.location.hash || '';
+      const match = hash.match(/ref=([A-Za-z0-9-]+)/i);
+      return match ? match[1].toUpperCase() : '';
+    }
+
+    function initReferralPrefill() {
+      const refCode = getReferralCodeFromURL();
+      const input = document.getElementById('gateRefCode');
+      const banner = document.getElementById('signupRefBanner');
+      if (refCode && input) {
+        input.value = refCode;
+        if (banner) {
+          banner.style.display = 'block';
+          banner.innerText = `🎁 রেফার কোড যুক্ত হয়েছে: ${refCode}`;
+        }
+      }
+    }
+
+    function buildUserReferLink(uid) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?ref=${encodeURIComponent(uid)}`;
     }
 
     function openTelegramPopup() {
@@ -685,6 +762,7 @@
       const gate = document.getElementById('authGate');
       const user = getCurrentUser();
       if (!isAdminLoggedIn && !user) {
+        initReferralPrefill();
         gate.classList.add('open');
         closeTelegramPopup();
       } else {
@@ -721,11 +799,32 @@
       const username = document.getElementById('gateUsername').value.trim().toLowerCase();
       const phone = document.getElementById('gatePhone').value.trim();
       const password = document.getElementById('gatePass').value.trim();
+      const rawRef = (document.getElementById('gateRefCode').value || '').trim().toUpperCase();
+
       if (!name || !username || !phone || !password) return showToast('সব তথ্য পূরণ করুন!');
       if (password.length < 4) return showToast('কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!');
       if (db.users.some(x => x.username === username || x.phone === phone)) return showToast('এই ইউজারনেম বা নম্বর আগেই ব্যবহৃত হয়েছে!');
+
+      let referrer = null;
+      if (rawRef) {
+        referrer = db.users.find(x => x.uid.toUpperCase() === rawRef);
+        if (!referrer) return showToast('ভুল রেফার কোড! সঠিক UID দিন অথবা খালি রাখুন।');
+      }
+
       const newUid = 'KB-' + Math.floor(1000 + Math.random() * 8999);
-      db.users.push({ uid: newUid, name, username, phone, password, balance: 0, matchesPlayed: 0, wins: 0, joinedMatches: [] });
+      db.users.push({
+        uid: newUid, name, username, phone, password,
+        balance: 0, matchesPlayed: 0, wins: 0, joinedMatches: [],
+        referredBy: referrer ? referrer.uid : '',
+        referralCount: 0,
+        referralBonusEarned: 0,
+        referralBonusGiven: false
+      });
+
+      if (referrer) {
+        referrer.referralCount = Number(referrer.referralCount || 0) + 1;
+      }
+
       localStorage.setItem(SESSION_KEY, newUid);
       isAdminLoggedIn = false;
       saveDB();
@@ -765,6 +864,7 @@
       if (tab === 'matches') renderMatches();
       if (tab === 'results') renderResults();
       if (tab === 'admin') renderAdmin();
+      if (tab === 'profile') renderProfile();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -792,6 +892,22 @@
       switchTab('matches');
     }
 
+    function detectMatchMode(match) {
+      const explicit = (match.mode || '').toLowerCase();
+      if (['solo', 'duo', 'squad'].includes(explicit)) return explicit;
+      const text = `${match.title || ''} ${match.map || ''}`.toLowerCase();
+      if (text.includes('squad') || text.includes('4v4')) return 'squad';
+      if (text.includes('duo') || text.includes('2v2')) return 'duo';
+      const cat = CATEGORIES.find(c => c.id === match.category);
+      return cat ? cat.mode : 'solo';
+    }
+
+    function getPlayerCountForMode(mode) {
+      if (mode === 'squad') return 4;
+      if (mode === 'duo') return 2;
+      return 1;
+    }
+
     function renderMatches() {
       const cat = CATEGORIES.find(c => c.id === currentCategory);
       const list = currentCategory === 'all' ? db.matches : db.matches.filter(m => m.category === currentCategory);
@@ -811,12 +927,18 @@
         const pct = Math.min(100, Math.round((filled / m.maxPlayers) * 100));
         const isFull = filled >= m.maxPlayers;
         const isJoined = uid && players.includes(uid);
+        const catObj = CATEGORIES.find(c => c.id === m.category);
+        const coverBg = (catObj && catObj.img)
+          ? `background-image: url('${catObj.img}'), linear-gradient(135deg, #1e1b4b, #4338ca, #7e22ce);`
+          : `background: linear-gradient(135deg, #1e1b4b, #4338ca, #7e22ce);`;
+        const modeLabel = detectMatchMode(m).toUpperCase();
+
         return `
           <div class="match-card">
-            <div class="match-cover">
+            <div class="match-cover" style="${coverBg}">
               <div class="match-cover-top">
                 <span class="status-pill ${isFull ? 'status-full' : 'status-open'}">${isFull ? 'FULL' : 'OPEN'}</span>
-                <span class="match-id-pill">#${m.id}</span>
+                <span class="match-id-pill">${modeLabel} · #${m.id}</span>
               </div>
               <div class="match-cover-bottom">
                 <h3>${m.title}</h3>
@@ -839,7 +961,7 @@
                 ? `<button class="btn btn-success" onclick="switchTab('profile')">✅ জয়েন করেছেন (রুম)</button>`
                 : isFull
                   ? `<button class="btn btn-disabled" disabled>🔒 Match Full</button>`
-                  : `<button class="btn btn-primary" onclick="joinMatch('${m.id}')">জয়েন করুন (৳${m.entry})</button>`
+                  : `<button class="btn btn-primary" onclick="openJoinMatchModal('${m.id}')">জয়েন করুন (৳${m.entry})</button>`
               }
             </div>
           </div>
@@ -857,38 +979,110 @@
       `);
     }
 
-    function joinMatch(id) {
+    function openJoinMatchModal(matchId) {
       const user = getCurrentUser();
       if (!user) return syncAuthGate();
-      const m = db.matches.find(x => x.id === id);
+      const m = db.matches.find(x => x.id === matchId);
+      if (!m) return;
+
+      const mode = detectMatchMode(m);
+      const count = getPlayerCountForMode(mode);
+      const slotsNeeded = Math.min(count, Math.max(0, m.maxPlayers - normalizeArray(m.players).length));
+      if (slotsNeeded <= 0) return showToast('ম্যাচ ফুল হয়ে গেছে!');
+
+      const totalFee = Number(m.entry || 0) * count;
+      const modeTitle = mode === 'squad' ? 'SQUAD (৪ জন)' : mode === 'duo' ? 'DUO (২ জন)' : 'SOLO (১ জন)';
+
+      let inputsHtml = '';
+      for (let i = 1; i <= count; i++) {
+        inputsHtml += `
+          <div class="player-slot-box">
+            <div class="player-slot-title">Player ${i} তথ্য</div>
+            <div class="slot-grid">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>In-Game Name</label>
+                <input id="joinIgn_${i}" class="form-control" type="text" placeholder="গেম নাম ${i}" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Game UID</label>
+                <input id="joinUid_${i}" class="form-control" type="text" inputmode="numeric" placeholder="UID ${i}" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      openModal(`Join Match · ${modeTitle}`, `
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+          <strong>${m.title}</strong> (#${m.id}) — প্রতিটি প্লেয়ারের সঠিক In-Game Name ও Game UID দিন।
+        </p>
+        ${inputsHtml}
+        <div class="fee-notice">
+          Entry fee: <strong>৳${m.entry}</strong> per player × ${count} = <strong>৳${totalFee}</strong><br>
+          আপনার বর্তমান ব্যালেন্স: <strong>৳ ${formatBDT(user.balance)}</strong>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:10px;">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitJoinMatch('${m.id}', ${count})">Join Now</button>
+        </div>
+      `);
+    }
+
+    function submitJoinMatch(matchId, count) {
+      const user = getCurrentUser();
+      if (!user) return syncAuthGate();
+      const m = db.matches.find(x => x.id === matchId);
+      if (!m) return;
+
       m.players = normalizeArray(m.players);
       user.joinedMatches = normalizeArray(user.joinedMatches);
       db.joinedEntries = normalizeArray(db.joinedEntries);
 
       if (m.players.includes(user.uid)) return showToast('আপনি আগেই জয়েন করেছেন!');
-      if (m.players.length >= m.maxPlayers) return showToast('ম্যাচ ফুল হয়ে গেছে!');
-      if (user.balance < m.entry) return showToast('পর্যাপ্ত ব্যালেন্স নেই! অনুগ্রহ করে ডিপোজিট করুন।');
+      if (m.players.length + count > m.maxPlayers) return showToast(`এই ম্যাচে ${count} জনের স্লট বাকি নেই!`);
 
-      user.balance -= m.entry;
+      const squadPlayers = [];
+      for (let i = 1; i <= count; i++) {
+        const ign = (document.getElementById(`joinIgn_${i}`)?.value || '').trim();
+        const gameUid = (document.getElementById(`joinUid_${i}`)?.value || '').trim();
+        if (!ign || !gameUid) return showToast(`Player ${i}-এর In-Game Name ও Game UID দিন!`);
+        squadPlayers.push({ ign, gameUid });
+      }
+
+      const totalFee = Number(m.entry || 0) * count;
+      if (Number(user.balance || 0) < totalFee) {
+        return showToast(`পর্যাপ্ত ব্যালেন্স নেই! প্রয়োজন ৳${totalFee}`);
+      }
+
+      user.balance = Number(user.balance || 0) - totalFee;
       user.matchesPlayed = (user.matchesPlayed || 0) + 1;
       user.joinedMatches.push(m.id);
       m.players.push(user.uid);
 
+      const mode = detectMatchMode(m);
       db.joinedEntries.unshift({
         entryId: 'JE' + Date.now().toString().slice(-6),
-        matchId: m.id, matchTitle: m.title, uid: user.uid, name: user.name,
+        matchId: m.id,
+        matchTitle: m.title,
+        mode,
+        uid: user.uid,
+        name: user.name,
+        squadPlayers,
         joinedAt: new Date().toLocaleString('bn-BD')
       });
 
-      if (m.entry > 0) {
+      if (totalFee > 0) {
         db.transactions.unshift({
           id: 'TX' + Date.now().toString().slice(-6),
-          uid: user.uid, type: 'entry', amount: m.entry, method: 'Wallet',
-          note: `ম্যাচ জয়েন #${m.id}`, status: 'approved', date: new Date().toLocaleString('bn-BD')
+          uid: user.uid, type: 'entry', amount: totalFee, method: 'Wallet',
+          note: `ম্যাচ জয়েন #${m.id} (${mode.toUpperCase()})`, status: 'approved', date: new Date().toLocaleString('bn-BD')
         });
       }
+
       saveDB();
-      showToast('ম্যাচে জয়েন করেছেন! তথ্য অ্যাডমিন প্যানেলে পাঠানো হয়েছে।');
+      closeModal();
+      renderMatches();
+      showToast('ম্যাচে জয়েন করেছেন! প্লেয়ার তথ্য অ্যাডমিন প্যানেলে পাঠানো হয়েছে।');
     }
 
     function renderWallet() {
@@ -905,11 +1099,11 @@
       container.innerHTML = myTx.map(t => `
         <div class="tx-item">
           <div>
-            <strong>${t.type === 'deposit' ? 'ডিপোজিট' : t.type === 'withdraw' ? 'উইথড্র' : t.type === 'share' ? 'ব্যালেন্স শেয়ার' : t.type === 'win' ? 'উইন প্রাইজ' : 'ম্যাচ এন্ট্রি'}</strong>
+            <strong>${t.type === 'deposit' ? 'ডিপোজিট' : t.type === 'withdraw' ? 'উইথড্র' : t.type === 'share' ? 'ব্যালেন্স শেয়ার' : t.type === 'refer_bonus' ? 'রেফার বোনাস' : t.type === 'win' ? 'উইন প্রাইজ' : 'ম্যাচ এন্ট্রি'}</strong>
             <div style="font-size:12px; color:var(--muted);">${t.note || t.date}</div>
           </div>
           <div style="text-align:right;">
-            <strong>${(t.type === 'deposit' || t.type === 'win') ? '+' : '-'}৳${t.amount}</strong><br>
+            <strong>${(t.type === 'deposit' || t.type === 'win' || t.type === 'refer_bonus') ? '+' : '-'}৳${t.amount}</strong><br>
             <span class="tx-badge tx-${t.status}">${t.status === 'approved' ? 'অ্যাপ্রুভড' : t.status === 'rejected' ? 'বাতিল' : 'পেন্ডিং'}</span>
           </div>
         </div>
@@ -1045,7 +1239,12 @@
       document.getElementById('statMatches').innerText = user.matchesPlayed || 0;
       document.getElementById('statWins').innerText = user.wins || 0;
       document.getElementById('statBalance').innerText = `৳ ${formatBDT(user.balance)}`;
-      document.getElementById('siteShareLink').value = window.location.href;
+
+      const refCount = Number(user.referralCount || db.users.filter(x => x.referredBy === user.uid).length || 0);
+      const refBonus = Number(user.referralBonusEarned || 0);
+      document.getElementById('statReferCount').innerText = refCount;
+      document.getElementById('statReferBonus').innerText = `৳ ${formatBDT(refBonus)}`;
+      document.getElementById('referLinkInput').value = buildUserReferLink(user.uid);
 
       const rooms = normalizeArray(db.roomAssignments).filter(r => r.uid === user.uid);
       const roomBox = document.getElementById('profileRoomList');
@@ -1064,9 +1263,10 @@
       }
     }
 
-    function copySiteLink() {
-      navigator.clipboard.writeText(window.location.href);
-      showToast('সাইটের লিংক কপি হয়েছে!');
+    function copyReferLink() {
+      const val = document.getElementById('referLinkInput').value;
+      navigator.clipboard.writeText(val);
+      showToast('আপনার রেফার লিংক কপি হয়েছে!');
     }
 
     function openEditInfoModal() {
@@ -1102,8 +1302,17 @@
     function openAddMatchModal(catId) {
       const cat = CATEGORIES.find(c => c.id === catId);
       const defEntry = catId === 'free' ? 0 : 20;
+      const defMode = cat.mode || 'solo';
       openModal(`নতুন ম্যাচ: ${cat.bn}`, `
         <div class="form-group"><label>ম্যাচ শিরোনাম</label><input id="mTitle" class="form-control" value="${cat.name} | 10:00 PM" /></div>
+        <div class="form-group">
+          <label>ম্যাচ মোড</label>
+          <select id="mMode" class="form-control">
+            <option value="solo" ${defMode === 'solo' ? 'selected' : ''}>Solo (১ জন)</option>
+            <option value="duo" ${defMode === 'duo' ? 'selected' : ''}>Duo (২ জন)</option>
+            <option value="squad" ${defMode === 'squad' ? 'selected' : ''}>Squad (৪ জন)</option>
+          </select>
+        </div>
         <div class="form-group"><label>ফরম্যাট ও ম্যাপ</label><input id="mMap" class="form-control" value="Solo · Mobile · Bermuda" /></div>
         <div class="form-group"><label>এন্ট্রি ফি (৳)</label><input id="mEntry" class="form-control" type="number" value="${defEntry}" /></div>
         <div class="form-group"><label>পার কিল (৳)</label><input id="mKill" class="form-control" type="number" value="5" /></div>
@@ -1117,6 +1326,7 @@
       db.matches.unshift({
         id: Math.floor(100000 + Math.random() * 899999).toString(),
         category: catId,
+        mode: document.getElementById('mMode').value,
         title: document.getElementById('mTitle').value,
         map: document.getElementById('mMap').value,
         entry: Number(document.getElementById('mEntry').value),
@@ -1175,12 +1385,22 @@
 
       const joined = normalizeArray(db.joinedEntries);
       document.getElementById('adminJoinedList').innerHTML = joined.length
-        ? joined.map(j => `
-          <div class="tx-item">
-            <div><strong>${j.name} (${j.uid})</strong><div style="font-size:12px;">ম্যাচ #${j.matchId} — ${j.matchTitle}</div></div>
-            <button class="btn btn-primary" style="padding:6px 10px;" onclick="openSendRoomModal('${j.uid}','${j.matchId}')">Room Pass</button>
-          </div>
-        `).join('')
+        ? joined.map(j => {
+          const squad = normalizeArray(j.squadPlayers);
+          const tagsHtml = squad.length
+            ? `<div class="player-tags">${squad.map((p, idx) => `<span class="player-tag">P${idx + 1}: ${p.ign} (${p.gameUid})</span>`).join('')}</div>`
+            : '';
+          return `
+            <div class="tx-item">
+              <div>
+                <strong>${j.name} (${j.uid})</strong>
+                <div style="font-size:12px;">ম্যাচ #${j.matchId} — ${j.matchTitle} [${(j.mode || 'solo').toUpperCase()}]</div>
+                ${tagsHtml}
+              </div>
+              <button class="btn btn-primary" style="padding:6px 10px;" onclick="openSendRoomModal('${j.uid}','${j.matchId}')">Room Pass</button>
+            </div>
+          `;
+        }).join('')
         : '<div style="color:var(--muted); font-size:13px;">এখনো কোনো ইউজার ম্যাচে জয়েন করেনি।</div>';
 
       const pending = db.transactions.filter(t => t.status === 'pending');
@@ -1198,7 +1418,7 @@
 
       document.getElementById('adminMatchList').innerHTML = db.matches.map(m => `
         <div class="tx-item">
-          <div><strong>${m.title}</strong><div style="font-size:12px;">#${m.id} | ফি: ৳${m.entry} | কিল: ৳${m.perKill} | উইন: ৳${m.winPrize}</div></div>
+          <div><strong>${m.title}</strong><div style="font-size:12px;">#${m.id} | ${detectMatchMode(m).toUpperCase()} | ফি: ৳${m.entry} | কিল: ৳${m.perKill} | উইন: ৳${m.winPrize}</div></div>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-outline" style="padding:6px 10px;" onclick="openEditMatchModal('${m.id}')">এডিট</button>
             <button class="btn btn-danger" style="padding:6px 10px;" onclick="askDeleteMatch('${m.id}')">ডিলিট</button>
@@ -1208,7 +1428,10 @@
 
       document.getElementById('adminUserList').innerHTML = db.users.map(u => `
         <div class="tx-item">
-          <div><strong>${u.name} (${u.uid})</strong><div style="font-size:12px;">${u.phone} | ব্যালেন্স: ৳${u.balance || 0} | Win: ${u.wins || 0}</div></div>
+          <div>
+            <strong>${u.name} (${u.uid})</strong>
+            <div style="font-size:12px;">${u.phone} | ব্যালেন্স: ৳${u.balance || 0} | Win: ${u.wins || 0} | Refer: ${u.referralCount || 0}</div>
+          </div>
           <button class="btn btn-outline" style="padding:6px 10px;" onclick="openAdminEditUser('${u.uid}')">এডিট</button>
         </div>
       `).join('');
@@ -1246,23 +1469,57 @@
 
     function approveTx(id) {
       const tx = db.transactions.find(t => t.id === id);
+      if (!tx || tx.status !== 'pending') return;
       const user = db.users.find(u => u.uid === tx.uid);
-      if (tx.type === 'deposit' && user) user.balance = Number(user.balance || 0) + Number(tx.amount);
+      if (tx.type === 'deposit' && user) {
+        user.balance = Number(user.balance || 0) + Number(tx.amount);
+
+        if (user.referredBy && !user.referralBonusGiven) {
+          const referrer = db.users.find(u => u.uid === user.referredBy);
+          if (referrer) {
+            referrer.balance = Number(referrer.balance || 0) + REFER_BONUS_BDT;
+            referrer.referralBonusEarned = Number(referrer.referralBonusEarned || 0) + REFER_BONUS_BDT;
+            user.referralBonusGiven = true;
+            db.transactions.unshift({
+              id: 'TX' + Date.now().toString().slice(-6),
+              uid: referrer.uid,
+              type: 'refer_bonus',
+              amount: REFER_BONUS_BDT,
+              method: 'Referral',
+              note: `রেফার বোনাস (${user.uid} ডিপোজিট)`,
+              status: 'approved',
+              date: new Date().toLocaleString('bn-BD')
+            });
+          }
+        }
+      }
       tx.status = 'approved';
-      saveDB(); showToast('রিকোয়েস্ট অ্যাপ্রুভ করা হয়েছে!');
+      saveDB();
+      showToast('রিকোয়েস্ট অ্যাপ্রুভ করা হয়েছে!');
     }
 
     function rejectTx(id) {
       const tx = db.transactions.find(t => t.id === id);
+      if (!tx || tx.status !== 'pending') return;
       const user = db.users.find(u => u.uid === tx.uid);
       if (tx.type === 'withdraw' && user) user.balance = Number(user.balance || 0) + Number(tx.amount);
       tx.status = 'rejected';
-      saveDB(); showToast('রিকোয়েস্ট বাতিল করা হয়েছে!');
+      saveDB();
+      showToast('রিকোয়েস্ট বাতিল করা হয়েছে!');
     }
 
     function openEditMatchModal(id) {
       const m = db.matches.find(x => x.id === id);
+      const mode = detectMatchMode(m);
       openModal('ম্যাচ এডিট করুন', `
+        <div class="form-group">
+          <label>ম্যাচ মোড</label>
+          <select id="emMode" class="form-control">
+            <option value="solo" ${mode === 'solo' ? 'selected' : ''}>Solo (১ জন)</option>
+            <option value="duo" ${mode === 'duo' ? 'selected' : ''}>Duo (২ জন)</option>
+            <option value="squad" ${mode === 'squad' ? 'selected' : ''}>Squad (৪ জন)</option>
+          </select>
+        </div>
         <div class="form-group"><label>এন্ট্রি ফি (৳)</label><input id="emEntry" class="form-control" type="number" value="${m.entry}" /></div>
         <div class="form-group"><label>পার কিল (৳)</label><input id="emKill" class="form-control" type="number" value="${m.perKill}" /></div>
         <div class="form-group"><label>উইন প্রাইজ (৳)</label><input id="emWin" class="form-control" type="number" value="${m.winPrize}" /></div>
@@ -1273,6 +1530,7 @@
 
     function saveEditMatch(id) {
       const m = db.matches.find(x => x.id === id);
+      m.mode = document.getElementById('emMode').value;
       m.entry = Number(document.getElementById('emEntry').value);
       m.perKill = Number(document.getElementById('emKill').value);
       m.winPrize = Number(document.getElementById('emWin').value);
