@@ -31,7 +31,7 @@
       isolation: isolate;
     }
 
-    /* Blurred character background on all pages except Wallet */
+    /* Subtle blurred character background on all pages except Wallet */
     .bg-character-img {
       position: fixed;
       top: 0;
@@ -41,9 +41,9 @@
       height: 100vh;
       object-fit: cover;
       object-position: center 32%;
-      filter: blur(5px);
-      transform: translateX(-50%) scale(1.06);
-      opacity: 0.35;
+      filter: blur(2px);
+      transform: translateX(-50%) scale(1.03);
+      opacity: 0.11;
       pointer-events: none;
       z-index: 0;
     }
@@ -53,7 +53,7 @@
       inset: 0;
       max-width: 480px;
       margin: 0 auto;
-      background: linear-gradient(180deg, rgba(244, 246, 251, 0.55) 0%, rgba(244, 246, 251, 0.72) 100%);
+      background: linear-gradient(180deg, rgba(244, 246, 251, 0.78) 0%, rgba(244, 246, 251, 0.88) 100%);
       pointer-events: none;
       z-index: 1;
     }
