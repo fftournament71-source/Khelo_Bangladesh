@@ -25,34 +25,49 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
     body {
-      background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto;
+      background: transparent; color: var(--text); max-width: 480px; margin: 0 auto;
       min-height: 100vh; position: relative; padding-bottom: 90px;
       box-shadow: 0 0 40px rgba(0,0,0,0.08);
+      isolation: isolate;
     }
 
     /* Blurred character background on all pages except Wallet */
-    body::before {
-      content: '';
+    .bg-character-layer {
       position: fixed;
       inset: 0;
       max-width: 480px;
       margin: 0 auto;
-      background:
-        linear-gradient(180deg, rgba(244, 246, 251, 0.84) 0%, rgba(244, 246, 251, 0.90) 100%),
-        url('assets/bg-character.png') center 35% / cover no-repeat;
+      background: url('assets/bg-character.png') center 32% / cover no-repeat;
       filter: blur(5px);
-      transform: scale(1.04);
-      opacity: 0.36;
+      transform: scale(1.05);
+      opacity: 0.28;
       pointer-events: none;
       z-index: 0;
-      transition: opacity 0.2s ease;
     }
-    body[data-active-page="wallet"]::before {
-      opacity: 0;
+
+    .bg-character-overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(244, 246, 251, 0.72) 0%, rgba(244, 246, 251, 0.84) 100%);
+      pointer-events: none;
+      z-index: 0;
     }
-    body > *:not(#splashScreen):not(#toast):not(#authGate):not(#telegramPopup):not(#modalBackdrop) {
+
+    body[data-active-page="wallet"] {
+      background: var(--bg);
+    }
+    body[data-active-page="wallet"] .bg-character-layer,
+    body[data-active-page="wallet"] .bg-character-overlay {
+      display: none;
+    }
+
+    header.topbar,
+    #announcementBar,
+    .page {
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
 
     /* Splash & Auth Gate */
@@ -377,6 +392,9 @@
   </style>
 </head>
 <body data-active-page="home">
+
+  <div class="bg-character-layer" aria-hidden="true"></div>
+  <div class="bg-character-overlay" aria-hidden="true"></div>
 
   <!-- 1. SPLASH & LOADING SCREEN -->
   <div id="splashScreen">
