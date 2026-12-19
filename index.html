@@ -31,7 +31,7 @@
       isolation: isolate;
     }
 
-    /* Clearer character background on all pages except Wallet */
+    /* Pure background image without white gradient overlay (hidden on Wallet) */
     .bg-character-img {
       position: fixed;
       top: 0;
@@ -41,19 +41,16 @@
       height: 100vh;
       object-fit: cover;
       object-position: center 26%;
-      filter: blur(0.6px) contrast(1.06);
-      transform: translateX(-50%) scale(1.02);
-      opacity: 0.26;
+      filter: none;
+      transform: translateX(-50%);
+      opacity: 1;
       pointer-events: none;
       z-index: 0;
     }
 
     .bg-character-overlay {
-      position: fixed;
-      inset: 0;
-      max-width: 480px;
-      margin: 0 auto;
-      background: linear-gradient(180deg, rgba(244, 246, 251, 0.58) 0%, rgba(244, 246, 251, 0.72) 100%);
+      display: none;
+      background: none;
       pointer-events: none;
       z-index: 1;
     }
