@@ -50,7 +50,7 @@
     body[data-active-page="wallet"]::before {
       opacity: 0;
     }
-    body > *:not(#splashScreen):not(#toast) {
+    body > *:not(#splashScreen):not(#toast):not(#authGate):not(#telegramPopup):not(#modalBackdrop) {
       position: relative;
       z-index: 1;
     }
@@ -760,6 +760,7 @@
     let currentCategory = 'all';
     let currentResultTab = 'my';
     let currentHistoryFilter = 'all';
+    let telegramPopupShownThisSession = false;
 
     function formatBDT(val) {
       const num = Number(val || 0);
@@ -794,7 +795,9 @@
     }
 
     function openTelegramPopup() {
-      document.getElementById('telegramPopup').classList.add('open');
+      if (!isAdminLoggedIn && getCurrentUser()) {
+        document.getElementById('telegramPopup').classList.add('open');
+      }
     }
 
     function closeTelegramPopup() {
@@ -855,6 +858,7 @@
       syncAuthGate();
       renderAll();
       switchTab('home');
+      telegramPopupShownThisSession = true;
       openTelegramPopup();
       showToast(`স্বাগতম, ${u.name}!`);
     }
@@ -894,12 +898,14 @@
       syncAuthGate();
       renderAll();
       switchTab('home');
+      telegramPopupShownThisSession = true;
       openTelegramPopup();
       showToast(`অ্যাকাউন্ট তৈরি হয়েছে! UID: ${newUid}`);
     }
 
     function logoutToGate() {
       isAdminLoggedIn = false;
+      telegramPopupShownThisSession = false;
       closeTelegramPopup();
       localStorage.removeItem(SESSION_KEY);
       setAuthMode('login');
@@ -1751,7 +1757,8 @@
       sp.classList.add('hide');
       setTimeout(() => sp.style.display = 'none', 360);
       syncAuthGate();
-      if (!isAdminLoggedIn && getCurrentUser() && document.getElementById('page-home').classList.contains('active')) {
+      if (!telegramPopupShownThisSession && !isAdminLoggedIn && getCurrentUser() && document.getElementById('page-home').classList.contains('active')) {
+        telegramPopupShownThisSession = true;
         openTelegramPopup();
       }
     }
