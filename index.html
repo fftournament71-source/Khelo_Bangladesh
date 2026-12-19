@@ -31,7 +31,7 @@
       isolation: isolate;
     }
 
-    /* Subtle blurred character background on all pages except Wallet */
+    /* Clearer character background on all pages except Wallet */
     .bg-character-img {
       position: fixed;
       top: 0;
@@ -40,10 +40,10 @@
       max-width: 480px;
       height: 100vh;
       object-fit: cover;
-      object-position: center 32%;
-      filter: blur(2px);
-      transform: translateX(-50%) scale(1.03);
-      opacity: 0.11;
+      object-position: center 26%;
+      filter: blur(0.6px) contrast(1.06);
+      transform: translateX(-50%) scale(1.02);
+      opacity: 0.26;
       pointer-events: none;
       z-index: 0;
     }
@@ -53,7 +53,7 @@
       inset: 0;
       max-width: 480px;
       margin: 0 auto;
-      background: linear-gradient(180deg, rgba(244, 246, 251, 0.78) 0%, rgba(244, 246, 251, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(244, 246, 251, 0.58) 0%, rgba(244, 246, 251, 0.72) 100%);
       pointer-events: none;
       z-index: 1;
     }
@@ -146,7 +146,7 @@
     .page-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
     .back-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 18px; }
 
-    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .cat-card {
       background: var(--surface); border-radius: var(--radius); overflow: hidden;
       box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s; border: 1px solid var(--border);
