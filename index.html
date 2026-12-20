@@ -32,7 +32,6 @@
       overscroll-behavior-y: contain;
     }
 
-    /* Pull to Refresh Indicator */
     #ptrIndicator {
       position: fixed;
       top: 0;
@@ -57,7 +56,6 @@
       animation: spin 0.75s linear infinite;
     }
 
-    /* Pure background image without white gradient overlay (hidden on Wallet) */
     .bg-character-img {
       position: fixed;
       top: 0;
@@ -81,22 +79,12 @@
       z-index: 1;
     }
 
-    body[data-active-page="wallet"] {
-      background: var(--bg);
-    }
+    body[data-active-page="wallet"] { background: var(--bg); }
     body[data-active-page="wallet"] .bg-character-img,
-    body[data-active-page="wallet"] .bg-character-overlay {
-      display: none;
-    }
+    body[data-active-page="wallet"] .bg-character-overlay { display: none; }
 
-    header.topbar,
-    #announcementBar,
-    .page {
-      position: relative;
-      z-index: 2;
-    }
+    header.topbar, #announcementBar, .page { position: relative; z-index: 2; }
 
-    /* Splash & Auth Gate */
     #splashScreen {
       position: fixed; inset: 0; z-index: 300;
       background: linear-gradient(135deg, #1e1b4b, #4f46e5, #7c3aed);
@@ -344,6 +332,66 @@
     .history-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .tx-amt-plus { color: #047857; }
     .tx-amt-minus { color: #b91c1c; }
+
+    /* Admin separate users option card */
+    .admin-users-launcher {
+      width: 100%;
+      border: 1.5px solid #c7d2fe;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .admin-users-launcher-title { font-size: 16px; font-weight: 700; color: var(--primary-dark); }
+    .admin-users-launcher-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .admin-users-count-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .admin-users-panel { margin-top: 12px; display: none; }
+    .admin-users-panel.open { display: block; }
+    .admin-users-meta-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--primary-dark);
+    }
+
+    /* Admin per-match join list cards */
+    .admin-match-group {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .admin-match-group-head {
+      padding: 12px 14px;
+      background: #eef2ff;
+      border-bottom: 1px solid #c7d2fe;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .admin-match-group-title { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
+    .admin-match-group-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .admin-match-count-pill {
+      background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 99px; white-space: nowrap;
+    }
+    .admin-match-group-body { padding: 4px 12px 8px; background: #fff; }
+    .admin-match-group.collapsed .admin-match-group-body { display: none; }
 
     /* Telegram Join Popup Card */
     .tg-popup-backdrop {
@@ -688,6 +736,28 @@
       </a>
     </div>
 
+    <!-- SEPARATE OPTION FOR ALL USER ACCOUNTS -->
+    <div class="card">
+      <button type="button" class="admin-users-launcher" onclick="toggleAdminUsersPanel()">
+        <div>
+          <div class="admin-users-launcher-title">👥 সকল ইউজার অ্যাকাউন্ট</div>
+          <div id="adminUsersToggleHint" class="admin-users-launcher-sub">ক্লিক করে লিস্ট খুলুন · নম্বর দিয়ে সার্চ ও সম্পূর্ণ এডিট</div>
+        </div>
+        <span id="adminTotalPlayersBadge" class="admin-users-count-badge">০ জন প্লেয়ার</span>
+      </button>
+
+      <div id="adminUsersPanel" class="admin-users-panel">
+        <div class="admin-users-meta-bar">
+          <span id="adminUsersCountSummary">মোট প্লেয়ার: ০ জন</span>
+          <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="toggleAdminUsersPanel(false)">বন্ধ করুন</button>
+        </div>
+        <div class="form-group">
+          <input id="adminUserSearchInput" class="form-control" type="tel" inputmode="tel" placeholder="ফোন নম্বর দিয়ে সার্চ করুন (যেমন: 01773170184)" oninput="renderAdminUserList()" />
+        </div>
+        <div id="adminUserList"></div>
+      </div>
+    </div>
+
     <div class="card">
       <h3 style="margin-bottom:10px;">➕ নতুন ম্যাচ যোগ করুন</h3>
       <div class="admin-cat-grid">
@@ -702,7 +772,17 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom:10px;">🎮 ম্যাচ জয়েন লিস্ট (Game Name & UID) + Room Pass</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:17px;">🎮 ম্যাচ অনুযায়ী আলাদা জয়েন লিস্ট</h3>
+        <span style="font-size:12px; color:var(--primary); font-weight:700;">+ Room Pass</span>
+      </div>
+      <div class="history-filter-row" id="adminJoinFilterRow">
+        <button type="button" class="history-chip active" data-jcat="all" onclick="setAdminJoinCategory('all')">সব ম্যাচ</button>
+        <button type="button" class="history-chip" data-jcat="br" onclick="setAdminJoinCategory('br')">BR</button>
+        <button type="button" class="history-chip" data-jcat="cs" onclick="setAdminJoinCategory('cs')">CS</button>
+        <button type="button" class="history-chip" data-jcat="lonewolf" onclick="setAdminJoinCategory('lonewolf')">Lone Wolf</button>
+        <button type="button" class="history-chip" data-jcat="free" onclick="setAdminJoinCategory('free')">Free</button>
+      </div>
       <div id="adminJoinedList"></div>
     </div>
 
@@ -727,14 +807,6 @@
     <div class="card">
       <h3 style="margin-bottom:10px;">🛠️ ম্যাচ ম্যানেজ ও এডিট</h3>
       <div id="adminMatchList"></div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-bottom:10px;">👥 সকল ইউজার অ্যাকাউন্ট</h3>
-      <div class="form-group">
-        <input id="adminUserSearchInput" class="form-control" type="tel" inputmode="tel" placeholder="ফোন নম্বর দিয়ে সার্চ করুন (যেমন: 01773170184)" oninput="renderAdminUserList()" />
-      </div>
-      <div id="adminUserList"></div>
     </div>
   </section>
 
@@ -809,11 +881,22 @@
     let currentCategory = 'all';
     let currentResultTab = 'my';
     let currentHistoryFilter = 'all';
+    let adminJoinCategory = 'all';
+    let adminUsersPanelOpen = false;
+    const collapsedAdminMatches = new Set();
     let telegramPopupShownThisSession = false;
 
     function formatBDT(val) {
       const num = Number(val || 0);
       return Number.isInteger(num) ? `${num}` : num.toFixed(2);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
     function getReferralCodeFromURL() {
@@ -954,6 +1037,7 @@
 
     function logoutToGate() {
       isAdminLoggedIn = false;
+      adminUsersPanelOpen = false;
       telegramPopupShownThisSession = false;
       closeTelegramPopup();
       localStorage.removeItem(SESSION_KEY);
@@ -1179,7 +1263,7 @@
       const mode = detectMatchMode(m);
       db.joinedEntries.unshift({
         entryId: 'JE' + Date.now().toString().slice(-6),
-        matchId: m.id, matchTitle: m.title, mode, uid: user.uid, name: user.name,
+        matchId: m.id, matchTitle: m.title, category: m.category, mode, uid: user.uid, name: user.name,
         squadPlayers, joinedAt: new Date().toLocaleString('bn-BD')
       });
 
@@ -1388,7 +1472,7 @@
 
     function setProfileHistoryFilter(filter) {
       currentHistoryFilter = filter;
-      document.querySelectorAll('.history-chip').forEach(btn => {
+      document.querySelectorAll('.history-chip[data-hfilter]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.hfilter === filter);
       });
       renderProfileAllHistory();
@@ -1487,7 +1571,7 @@
       const user = getCurrentUser();
       if (!user) return;
       openModal('তথ্য পরিবর্তন (Edit Info)', `
-        <div class="form-group"><label>আপনার নাম</label><input id="editNameInput" class="form-control" value="${user.name}" /></div>
+        <div class="form-group"><label>আপনার নাম</label><input id="editNameInput" class="form-control" value="${escapeHtml(user.name)}" /></div>
         <button class="btn btn-primary btn-full" onclick="saveEditInfo()">সেভ করুন</button>
       `);
     }
@@ -1594,6 +1678,136 @@
       saveDB(); showToast('ঘোষণা পাবলিশ হয়েছে!');
     }
 
+    function toggleAdminUsersPanel(forceState) {
+      adminUsersPanelOpen = typeof forceState === 'boolean' ? forceState : !adminUsersPanelOpen;
+      const panel = document.getElementById('adminUsersPanel');
+      const hint = document.getElementById('adminUsersToggleHint');
+      if (panel) panel.classList.toggle('open', adminUsersPanelOpen);
+      if (hint) {
+        hint.textContent = adminUsersPanelOpen
+          ? 'লিস্ট খোলা আছে · নম্বর দিয়ে সার্চ ও সম্পূর্ণ এডিট'
+          : 'ক্লিক করে লিস্ট খুলুন · নম্বর দিয়ে সার্চ ও সম্পূর্ণ এডিট';
+      }
+      if (adminUsersPanelOpen) renderAdminUserList();
+    }
+
+    function updateAdminPlayerCounts(filteredCount) {
+      const total = db.users.length;
+      const badge = document.getElementById('adminTotalPlayersBadge');
+      const summary = document.getElementById('adminUsersCountSummary');
+      if (badge) badge.textContent = `${total} জন প্লেয়ার`;
+      if (summary) {
+        summary.textContent = typeof filteredCount === 'number' && filteredCount !== total
+          ? `মোট প্লেয়ার: ${total} জন (সার্চে: ${filteredCount} জন)`
+          : `মোট প্লেয়ার: ${total} জন`;
+      }
+    }
+
+    function setAdminJoinCategory(cat) {
+      adminJoinCategory = cat;
+      document.querySelectorAll('#adminJoinFilterRow .history-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.jcat === cat);
+      });
+      renderAdminJoinedList();
+    }
+
+    function toggleAdminMatchGroup(matchId) {
+      const el = document.getElementById(`adminMatchGroup_${matchId}`);
+      if (!el) return;
+      if (collapsedAdminMatches.has(matchId)) {
+        collapsedAdminMatches.delete(matchId);
+        el.classList.remove('collapsed');
+      } else {
+        collapsedAdminMatches.add(matchId);
+        el.classList.add('collapsed');
+      }
+    }
+
+    function renderAdminJoinedList() {
+      const box = document.getElementById('adminJoinedList');
+      if (!box) return;
+
+      const joined = normalizeArray(db.joinedEntries);
+      const matchMap = new Map();
+      db.matches.forEach(m => matchMap.set(m.id, m));
+
+      const grouped = new Map();
+      db.matches.forEach(m => {
+        grouped.set(m.id, {
+          matchId: m.id,
+          category: m.category || 'other',
+          title: m.title || `Match #${m.id}`,
+          mode: detectMatchMode(m),
+          entries: []
+        });
+      });
+
+      joined.forEach(j => {
+        const m = matchMap.get(j.matchId);
+        const cat = (m && m.category) || j.category || 'other';
+        if (!grouped.has(j.matchId)) {
+          grouped.set(j.matchId, {
+            matchId: j.matchId,
+            category: cat,
+            title: (m && m.title) || j.matchTitle || `Match #${j.matchId}`,
+            mode: (m && detectMatchMode(m)) || j.mode || 'solo',
+            entries: []
+          });
+        }
+        grouped.get(j.matchId).entries.push(j);
+      });
+
+      let groups = Array.from(grouped.values());
+      if (adminJoinCategory !== 'all') {
+        groups = groups.filter(g => g.category === adminJoinCategory);
+      }
+
+      if (!groups.length) {
+        box.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:8px 0;">এই ক্যাটাগরিতে কোনো ম্যাচ পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      box.innerHTML = groups.map(g => {
+        const catObj = CATEGORIES.find(c => c.id === g.category);
+        const catLabel = catObj ? catObj.name : g.category.toUpperCase();
+        const isCollapsed = collapsedAdminMatches.has(g.matchId);
+
+        const entriesHtml = g.entries.length
+          ? g.entries.map(j => {
+            const squad = normalizeArray(j.squadPlayers);
+            const tagsHtml = squad.length
+              ? `<div class="player-tags">${squad.map((p, idx) => `<span class="player-tag">P${idx + 1}: ${p.ign} (${p.gameUid})</span>`).join('')}</div>`
+              : '';
+            return `
+              <div class="tx-item">
+                <div>
+                  <strong>${j.name} (${j.uid})</strong>
+                  <div style="font-size:12px; color:var(--muted);">[${(j.mode || g.mode || 'solo').toUpperCase()}] · ${j.joinedAt || ''}</div>
+                  ${tagsHtml}
+                </div>
+                <button class="btn btn-primary" style="padding:6px 10px;" onclick="openSendRoomModal('${j.uid}','${g.matchId}')">Room Pass</button>
+              </div>
+            `;
+          }).join('')
+          : `<div style="color:var(--muted); font-size:13px; padding:10px 0;">এই ম্যাচে এখনো কেউ জয়েন করেনি।</div>`;
+
+        return `
+          <div id="adminMatchGroup_${g.matchId}" class="admin-match-group ${isCollapsed ? 'collapsed' : ''}">
+            <div class="admin-match-group-head" onclick="toggleAdminMatchGroup('${g.matchId}')">
+              <div>
+                <div class="admin-match-group-title">#${g.matchId} · ${g.title}</div>
+                <div class="admin-match-group-meta">${catLabel} · ${g.mode.toUpperCase()}</div>
+              </div>
+              <span class="admin-match-count-pill">${g.entries.length} জন</span>
+            </div>
+            <div class="admin-match-group-body">
+              ${entriesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderAdminUserList() {
       const box = document.getElementById('adminUserList');
       if (!box) return;
@@ -1602,16 +1816,18 @@
         ? db.users.filter(u => (u.phone || '').replace(/\s+/g, '').includes(query))
         : db.users;
 
+      updateAdminPlayerCounts(filteredUsers.length);
+
       if (!filteredUsers.length) {
-        box.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:8px 0;">"${query}" নম্বরের কোনো ইউজার অ্যাকাউন্ট পাওয়া যায়নি।</div>`;
+        box.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:8px 0;">"${escapeHtml(query)}" নম্বরের কোনো ইউজার অ্যাকাউন্ট পাওয়া যায়নি।</div>`;
         return;
       }
 
       box.innerHTML = filteredUsers.map(u => `
         <div class="tx-item">
           <div>
-            <strong>${u.name} (${u.uid})</strong>
-            <div style="font-size:12px;">${u.phone} | ব্যালেন্স: ৳${u.balance || 0} | Win: ${u.wins || 0} | Refer: ${u.referralCount || 0}</div>
+            <strong>${escapeHtml(u.name)} (${escapeHtml(u.uid)})</strong>
+            <div style="font-size:12px;">${escapeHtml(u.phone)} | ব্যালেন্স: ৳${formatBDT(u.balance || 0)} | Match: ${u.matchesPlayed || 0} | Win: ${u.wins || 0} | Refer: ${u.referralCount || 0}</div>
           </div>
           <button class="btn btn-outline" style="padding:6px 10px;" onclick="openAdminEditUser('${u.uid}')">এডিট</button>
         </div>
@@ -1620,26 +1836,12 @@
 
     function renderAdmin() {
       document.getElementById('adminAnnInput').value = db.announcement || '';
+      updateAdminPlayerCounts();
+      const panel = document.getElementById('adminUsersPanel');
+      if (panel) panel.classList.toggle('open', adminUsersPanelOpen);
+      if (adminUsersPanelOpen) renderAdminUserList();
 
-      const joined = normalizeArray(db.joinedEntries);
-      document.getElementById('adminJoinedList').innerHTML = joined.length
-        ? joined.map(j => {
-          const squad = normalizeArray(j.squadPlayers);
-          const tagsHtml = squad.length
-            ? `<div class="player-tags">${squad.map((p, idx) => `<span class="player-tag">P${idx + 1}: ${p.ign} (${p.gameUid})</span>`).join('')}</div>`
-            : '';
-          return `
-            <div class="tx-item">
-              <div>
-                <strong>${j.name} (${j.uid})</strong>
-                <div style="font-size:12px;">ম্যাচ #${j.matchId} — ${j.matchTitle} [${(j.mode || 'solo').toUpperCase()}]</div>
-                ${tagsHtml}
-              </div>
-              <button class="btn btn-primary" style="padding:6px 10px;" onclick="openSendRoomModal('${j.uid}','${j.matchId}')">Room Pass</button>
-            </div>
-          `;
-        }).join('')
-        : '<div style="color:var(--muted); font-size:13px;">এখনো কোনো ইউজার ম্যাচে জয়েন করেনি।</div>';
+      renderAdminJoinedList();
 
       const pending = db.transactions.filter(t => t.status === 'pending');
       document.getElementById('adminTxList').innerHTML = pending.length
@@ -1663,8 +1865,6 @@
           </div>
         </div>
       `).join('');
-
-      renderAdminUserList();
     }
 
     function askDeleteMatch(id) {
@@ -1761,20 +1961,47 @@
 
     function openAdminEditUser(uid) {
       const u = db.users.find(x => x.uid === uid);
-      openModal(`ইউজার এডিট: ${u.name}`, `
-        <div class="form-group"><label>ফোন নম্বর</label><input id="auPhone" class="form-control" value="${u.phone}" /></div>
-        <div class="form-group"><label>পাসওয়ার্ড</label><input id="auPass" class="form-control" value="${u.password}" /></div>
-        <div class="form-group"><label>ব্যালেন্স (৳)</label><input id="auBal" class="form-control" type="number" value="${u.balance || 0}" /></div>
-        <button class="btn btn-primary btn-full" onclick="saveAdminEditUser('${uid}')">আপডেট করুন</button>
+      if (!u) return;
+      openModal(`সম্পূর্ণ এডিট: ${escapeHtml(u.name)} (${escapeHtml(u.uid)})`, `
+        <div class="form-group"><label>নাম</label><input id="auName" class="form-control" value="${escapeHtml(u.name || '')}" /></div>
+        <div class="form-group"><label>ইউজারনেম</label><input id="auUsername" class="form-control" value="${escapeHtml(u.username || '')}" /></div>
+        <div class="form-group"><label>ফোন নম্বর</label><input id="auPhone" class="form-control" value="${escapeHtml(u.phone || '')}" /></div>
+        <div class="form-group"><label>পাসওয়ার্ড</label><input id="auPass" class="form-control" value="${escapeHtml(u.password || '')}" /></div>
+        <div class="form-group"><label>ব্যালেন্স (৳)</label><input id="auBal" class="form-control" type="number" step="any" value="${Number(u.balance || 0)}" /></div>
+        <div class="slot-grid">
+          <div class="form-group"><label>মোট খেলা ম্যাচ</label><input id="auMatches" class="form-control" type="number" min="0" value="${Number(u.matchesPlayed || 0)}" /></div>
+          <div class="form-group"><label>জয় (WIN)</label><input id="auWins" class="form-control" type="number" min="0" value="${Number(u.wins || 0)}" /></div>
+        </div>
+        <div class="slot-grid">
+          <div class="form-group"><label>মোট রেফার</label><input id="auRefCount" class="form-control" type="number" min="0" value="${Number(u.referralCount || 0)}" /></div>
+          <div class="form-group"><label>রেফার বোনাস (৳)</label><input id="auRefBonus" class="form-control" type="number" min="0" step="any" value="${Number(u.referralBonusEarned || 0)}" /></div>
+        </div>
+        <div class="form-group"><label>Referred By UID</label><input id="auRefBy" class="form-control" value="${escapeHtml(u.referredBy || '')}" placeholder="যেমন: KB-1001" /></div>
+        <button class="btn btn-primary btn-full" onclick="saveAdminEditUser('${u.uid}')">সব তথ্য আপডেট করুন</button>
       `);
     }
 
     function saveAdminEditUser(uid) {
       const u = db.users.find(x => x.uid === uid);
-      u.phone = document.getElementById('auPhone').value.trim();
-      u.password = document.getElementById('auPass').value.trim();
-      u.balance = Number(document.getElementById('auBal').value);
-      saveDB(); closeModal(); showToast('ইউজারের তথ্য আপডেট হয়েছে!');
+      if (!u) return;
+      const name = document.getElementById('auName').value.trim();
+      const username = document.getElementById('auUsername').value.trim().toLowerCase();
+      const phone = document.getElementById('auPhone').value.trim();
+      const password = document.getElementById('auPass').value.trim();
+      if (!name || !username || !phone || password.length < 4) {
+        return showToast('নাম, ইউজারনেম, ফোন ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!');
+      }
+      u.name = name;
+      u.username = username;
+      u.phone = phone;
+      u.password = password;
+      u.balance = Number(document.getElementById('auBal').value || 0);
+      u.matchesPlayed = Math.max(0, Number(document.getElementById('auMatches').value || 0));
+      u.wins = Math.max(0, Number(document.getElementById('auWins').value || 0));
+      u.referralCount = Math.max(0, Number(document.getElementById('auRefCount').value || 0));
+      u.referralBonusEarned = Math.max(0, Number(document.getElementById('auRefBonus').value || 0));
+      u.referredBy = document.getElementById('auRefBy').value.trim().toUpperCase();
+      saveDB(); closeModal(); renderAdminUserList(); showToast('ইউজারের সব তথ্য আপডেট হয়েছে!');
     }
 
     function openModal(title, html) {
