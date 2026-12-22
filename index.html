@@ -333,7 +333,6 @@
     .tx-amt-plus { color: #047857; }
     .tx-amt-minus { color: #b91c1c; }
 
-    /* Admin separate users option card */
     .admin-users-launcher {
       width: 100%;
       border: 1.5px solid #c7d2fe;
@@ -366,7 +365,6 @@
       padding: 8px 12px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--primary-dark);
     }
 
-    /* Admin per-match join list cards + Room Pass controls */
     .admin-room-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -458,7 +456,6 @@
       white-space: nowrap;
     }
 
-    /* Telegram Join Popup Card */
     .tg-popup-backdrop {
       position: fixed; inset: 0; z-index: 280;
       background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(5px);
@@ -581,10 +578,10 @@
       <div id="authSignupBox" style="display:none;">
         <div id="signupRefBanner" class="ref-banner" style="display:none;"></div>
         <div class="form-group"><label>আপনার নাম</label><input id="gateName" class="form-control" placeholder="নাম লিখুন" /></div>
-        <div class="form-group"><label>ইউজারনেম</label><input id="gateUsername" class="form-control" placeholder="যেমন: tamim" /></div>
+        <div class="form-group"><label>গেম UID (এটাই আপনার User UID)</label><input id="gateGameUid" class="form-control" type="text" inputmode="numeric" placeholder="যেমন: 1234567890" /></div>
         <div class="form-group"><label>ফোন নম্বর</label><input id="gatePhone" class="form-control" type="tel" placeholder="01XXXXXXXXX" /></div>
         <div class="form-group"><label>পাসওয়ার্ড</label><input id="gatePass" class="form-control" type="password" placeholder="কমপক্ষে ৪ অক্ষর" /></div>
-        <div class="form-group"><label>রেফার কোড (ঐচ্ছিক)</label><input id="gateRefCode" class="form-control" placeholder="যেমন: KB-1001" /></div>
+        <div class="form-group"><label>রেফার কোড (ঐচ্ছিক)</label><input id="gateRefCode" class="form-control" placeholder="রেফারারের গেম UID লিখুন" /></div>
         <button class="btn btn-success btn-full" onclick="gateSignup()">অ্যাকাউন্ট খুলে প্রবেশ করুন</button>
       </div>
     </div>
@@ -684,8 +681,8 @@
     <div class="card">
       <h3 style="margin-bottom:12px; font-size:17px;">ব্যালেন্স ট্রান্সফার করুন</h3>
       <div class="form-group">
-        <label>প্রাপকের UID দিন</label>
-        <input id="shareRecipientUid" class="form-control" type="text" placeholder="যেমন: KB-1002" />
+        <label>প্রাপকের গেম UID / User UID দিন</label>
+        <input id="shareRecipientUid" class="form-control" type="text" placeholder="যেমন: 1234567890" />
       </div>
       <div class="form-group">
         <label>টাকার পরিমাণ (৳)</label>
@@ -722,9 +719,9 @@
       <div class="profile-cover"></div>
       <div id="profileAvatar" class="profile-avatar">U</div>
       <h3 id="profileName" style="font-size:20px;">প্লেয়ার নাম</h3>
-      <div id="profileUsername" style="color:var(--muted); font-size:13px;">@username</div>
+      <div id="profileGameUid" style="color:var(--muted); font-size:13px;">Game UID: -</div>
       <div id="profilePhone" style="color:var(--muted); font-size:13px;">01XXXXXXXXX</div>
-      <div id="profileUid" class="uid-badge">UID: KB-1001</div>
+      <div id="profileUid" class="uid-badge">UID: -</div>
       <div class="profile-btn-row">
         <button class="btn btn-outline" onclick="openEditInfoModal()">✏️ Edit Info</button>
         <button class="btn btn-outline" onclick="openChangePassModal()">🔑 Change Password</button>
@@ -801,12 +798,12 @@
       </a>
     </div>
 
-    <!-- SEPARATE OPTION FOR ALL USER ACCOUNTS -->
+    <!-- SEPARATE OPTION FOR ALL USER ACCOUNTS (SEARCH BY PHONE OR UID + EDIT + DELETE) -->
     <div class="card">
       <button type="button" class="admin-users-launcher" onclick="toggleAdminUsersPanel()">
         <div>
           <div class="admin-users-launcher-title">👥 সকল ইউজার অ্যাকাউন্ট</div>
-          <div id="adminUsersToggleHint" class="admin-users-launcher-sub">ক্লিক করে লিস্ট খুলুন · নম্বর দিয়ে সার্চ ও সম্পূর্ণ এডিট</div>
+          <div id="adminUsersToggleHint" class="admin-users-launcher-sub">ক্লিক করে লিস্ট খুলুন · নম্বর বা UID সার্চ, এডিট ও ডিলিট</div>
         </div>
         <span id="adminTotalPlayersBadge" class="admin-users-count-badge">০ জন প্লেয়ার</span>
       </button>
@@ -817,7 +814,7 @@
           <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="toggleAdminUsersPanel(false)">বন্ধ করুন</button>
         </div>
         <div class="form-group">
-          <input id="adminUserSearchInput" class="form-control" type="tel" inputmode="tel" placeholder="ফোন নম্বর দিয়ে সার্চ করুন (যেমন: 01773170184)" oninput="renderAdminUserList()" />
+          <input id="adminUserSearchInput" class="form-control" type="text" placeholder="ফোন নম্বর বা UID দিয়ে সার্চ করুন (যেমন: 0177... বা 1234567890)" oninput="renderAdminUserList()" />
         </div>
         <div id="adminUserList"></div>
       </div>
@@ -873,7 +870,7 @@
 
     <div class="card">
       <h3 style="margin-bottom:10px;">🏆 বিজয়ীর অ্যাকাউন্টে টাকা যোগ করুন</h3>
-      <div class="form-group"><label>বিজয়ী ইউজারের UID</label><input id="winUidInput" class="form-control" placeholder="যেমন: KB-1001" /></div>
+      <div class="form-group"><label>বিজয়ী ইউজারের UID / গেম UID</label><input id="winUidInput" class="form-control" placeholder="যেমন: 1234567890" /></div>
       <div class="form-group"><label>প্রাইজ মানি (৳)</label><input id="winAmountInput" class="form-control" type="number" min="1" value="100" /></div>
       <button class="btn btn-success btn-full" onclick="creditWinnerPrize()">বিজয়ীকে টাকা দিন ও WIN বাড়ান</button>
     </div>
@@ -942,8 +939,8 @@
       return {
         announcement: 'স্বাগতম খেলো বাংলাদেশ-এ! শুধুমাত্র নগদ (01773170184) দিয়ে সর্বনিম্ন ২০ টাকা ডিপোজিট ও উইথড্র করুন।',
         users: [
-          { uid: 'KB-1001', name: 'রবিউল হাসান', username: 'robiul', phone: '01773170184', password: '1234', balance: 250, matchesPlayed: 0, wins: 0, joinedMatches: [], referredBy: '', referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false },
-          { uid: 'KB-1002', name: 'সাকিব আহমেদ', username: 'sakib', phone: '01811223344', password: '1234', balance: 100, matchesPlayed: 1, wins: 0, joinedMatches: [], referredBy: '', referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false }
+          { uid: '1001223344', gameUid: '1001223344', name: 'রবিউল হাসান', phone: '01773170184', password: '1234', balance: 250, matchesPlayed: 0, wins: 0, joinedMatches: [], referredBy: '', referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false },
+          { uid: '2002334455', gameUid: '2002334455', name: 'সাকিব আহমেদ', phone: '01811223344', password: '1234', balance: 100, matchesPlayed: 1, wins: 0, joinedMatches: [], referredBy: '', referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false }
         ],
         matches: [
           { id: '264250', category: 'br', mode: 'solo', title: 'SOLO MATCH | 9:00 PM', map: 'Solo · Mobile · Bermuda', entry: 20, perKill: 5, winPrize: 100, maxPlayers: 48, players: [], timeText: '19 Dec 2026, 09:00 PM', status: 'OPEN', roomId: '', roomPass: '' },
@@ -987,11 +984,11 @@
 
     function getReferralCodeFromURL() {
       const params = new URLSearchParams(window.location.search);
-      const ref = (params.get('ref') || '').trim().toUpperCase();
+      const ref = (params.get('ref') || '').trim();
       if (ref) return ref;
       const hash = window.location.hash || '';
       const match = hash.match(/ref=([A-Za-z0-9-]+)/i);
-      return match ? match[1].toUpperCase() : '';
+      return match ? match[1] : '';
     }
 
     function initReferralPrefill() {
@@ -1034,7 +1031,7 @@
     function getCurrentUser() {
       const savedUid = localStorage.getItem(SESSION_KEY);
       if (!savedUid) return null;
-      return db.users.find(u => u.uid === savedUid) || null;
+      return db.users.find(u => String(u.uid) === String(savedUid)) || null;
     }
 
     function setAuthMode(mode) {
@@ -1069,10 +1066,10 @@
         return;
       }
 
-      const u = db.users.find(x => x.phone === id && x.password === pass);
+      const u = db.users.find(x => (x.phone || '').trim() === id && x.password === pass);
       if (!u) return showToast('ভুল ফোন নম্বর বা পাসওয়ার্ড!');
       isAdminLoggedIn = false;
-      localStorage.setItem(SESSION_KEY, u.uid);
+      localStorage.setItem(SESSION_KEY, String(u.uid));
       syncAuthGate();
       renderAll();
       switchTab('home');
@@ -1083,34 +1080,48 @@
 
     function gateSignup() {
       const name = document.getElementById('gateName').value.trim();
-      const username = document.getElementById('gateUsername').value.trim().toLowerCase();
+      const gameUid = document.getElementById('gateGameUid').value.trim();
       const phone = document.getElementById('gatePhone').value.trim();
       const password = document.getElementById('gatePass').value.trim();
-      const rawRef = (document.getElementById('gateRefCode').value || '').trim().toUpperCase();
+      const rawRef = (document.getElementById('gateRefCode').value || '').trim();
 
-      if (!name || !username || !phone || !password) return showToast('সব তথ্য পূরণ করুন!');
+      if (!name || !gameUid || !phone || !password) return showToast('নাম, গেম UID, ফোন নম্বর ও পাসওয়ার্ড দিন!');
       if (password.length < 4) return showToast('কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!');
-      if (db.users.some(x => x.username === username || x.phone === phone)) return showToast('এই ইউজারনেম বা নম্বর আগেই ব্যবহৃত হয়েছে!');
+      if (db.users.some(x => String(x.uid) === gameUid || String(x.gameUid || '') === gameUid)) {
+        return showToast('এই গেম UID দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে!');
+      }
+      if (db.users.some(x => (x.phone || '').trim() === phone)) {
+        return showToast('এই ফোন নম্বর আগেই ব্যবহৃত হয়েছে!');
+      }
 
       let referrer = null;
       if (rawRef) {
-        referrer = db.users.find(x => x.uid.toUpperCase() === rawRef);
-        if (!referrer) return showToast('ভুল রেফার কোড! সঠিক UID দিন অথবা খালি রাখুন।');
+        referrer = db.users.find(x => String(x.uid).toUpperCase() === rawRef.toUpperCase() || String(x.gameUid || '').toUpperCase() === rawRef.toUpperCase());
+        if (!referrer) return showToast('ভুল রেফার কোড! সঠিক গেম UID দিন অথবা খালি রাখুন।');
       }
 
-      const newUid = 'KB-' + Math.floor(1000 + Math.random() * 8999);
-      db.users.push({
-        uid: newUid, name, username, phone, password,
-        balance: 0, matchesPlayed: 0, wins: 0, joinedMatches: [],
+      const newUser = {
+        uid: gameUid,
+        gameUid: gameUid,
+        name,
+        phone,
+        password,
+        balance: 0,
+        matchesPlayed: 0,
+        wins: 0,
+        joinedMatches: [],
         referredBy: referrer ? referrer.uid : '',
-        referralCount: 0, referralBonusEarned: 0, referralBonusGiven: false
-      });
+        referralCount: 0,
+        referralBonusEarned: 0,
+        referralBonusGiven: false
+      };
 
+      db.users.push(newUser);
       if (referrer) {
         referrer.referralCount = Number(referrer.referralCount || 0) + 1;
       }
 
-      localStorage.setItem(SESSION_KEY, newUid);
+      localStorage.setItem(SESSION_KEY, gameUid);
       isAdminLoggedIn = false;
       saveDB();
       syncAuthGate();
@@ -1118,7 +1129,7 @@
       switchTab('home');
       telegramPopupShownThisSession = true;
       openTelegramPopup();
-      showToast(`অ্যাকাউন্ট তৈরি হয়েছে! UID: ${newUid}`);
+      showToast(`অ্যাকাউন্ট তৈরি হয়েছে! User UID: ${gameUid}`);
     }
 
     function logoutToGate() {
@@ -1202,7 +1213,7 @@
       document.getElementById('matchesPageTitle').innerText = cat ? `${cat.bn} (${cat.name})` : 'সকল ম্যাচসমূহ';
       document.getElementById('matchesCountText').innerText = `${list.length}টি ম্যাচ পাওয়া গেছে`;
       const user = getCurrentUser();
-      const uid = user ? user.uid : '';
+      const uid = user ? String(user.uid) : '';
 
       if (!list.length) {
         document.getElementById('matchesList').innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">এই ক্যাটাগরিতে এখনো কোনো ম্যাচ যুক্ত করা হয়নি।</div>`;
@@ -1210,7 +1221,7 @@
       }
 
       document.getElementById('matchesList').innerHTML = list.map(m => {
-        const players = normalizeArray(m.players);
+        const players = normalizeArray(m.players).map(String);
         const filled = players.length;
         const pct = Math.min(100, Math.round((filled / m.maxPlayers) * 100));
         const isFull = filled >= m.maxPlayers;
@@ -1283,6 +1294,7 @@
 
       let inputsHtml = '';
       for (let i = 1; i <= count; i++) {
+        const prefillUid = i === 1 ? (user.gameUid || user.uid || '') : '';
         inputsHtml += `
           <div class="player-slot-box">
             <div class="player-slot-title">Player ${i} তথ্য</div>
@@ -1293,7 +1305,7 @@
               </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label>Game UID</label>
-                <input id="joinUid_${i}" class="form-control" type="text" inputmode="numeric" placeholder="UID ${i}" />
+                <input id="joinUid_${i}" class="form-control" type="text" inputmode="numeric" value="${escapeHtml(prefillUid)}" placeholder="UID ${i}" />
               </div>
             </div>
           </div>
@@ -1322,11 +1334,11 @@
       const m = db.matches.find(x => x.id === matchId);
       if (!m) return;
 
-      m.players = normalizeArray(m.players);
-      user.joinedMatches = normalizeArray(user.joinedMatches);
+      m.players = normalizeArray(m.players).map(String);
+      user.joinedMatches = normalizeArray(user.joinedMatches).map(String);
       db.joinedEntries = normalizeArray(db.joinedEntries);
 
-      if (m.players.includes(user.uid)) return showToast('আপনি আগেই জয়েন করেছেন!');
+      if (m.players.includes(String(user.uid))) return showToast('আপনি আগেই জয়েন করেছেন!');
       if (m.players.length + count > m.maxPlayers) return showToast(`এই ম্যাচে ${count} জনের স্লট বাকি নেই!`);
 
       const squadPlayers = [];
@@ -1345,19 +1357,19 @@
       user.balance = Number(user.balance || 0) - totalFee;
       user.matchesPlayed = (user.matchesPlayed || 0) + 1;
       user.joinedMatches.push(m.id);
-      m.players.push(user.uid);
+      m.players.push(String(user.uid));
 
       const mode = detectMatchMode(m);
       db.joinedEntries.unshift({
         entryId: 'JE' + Date.now().toString().slice(-6),
-        matchId: m.id, matchTitle: m.title, category: m.category, mode, uid: user.uid, name: user.name,
+        matchId: m.id, matchTitle: m.title, category: m.category, mode, uid: String(user.uid), name: user.name,
         squadPlayers, joinedAt: new Date().toLocaleString('bn-BD')
       });
 
       if (totalFee > 0) {
         db.transactions.unshift({
           id: 'TX' + Date.now().toString().slice(-6),
-          uid: user.uid, type: 'entry', amount: totalFee, method: 'Wallet',
+          uid: String(user.uid), type: 'entry', amount: totalFee, method: 'Wallet',
           note: `ম্যাচ জয়েন #${m.id} (${mode.toUpperCase()})`, status: 'approved', date: new Date().toLocaleString('bn-BD')
         });
       }
@@ -1371,7 +1383,7 @@
       if (!user) return;
       document.getElementById('walletBalanceVal').innerText = Number(user.balance || 0).toFixed(2);
       document.getElementById('shareAvailBal').innerText = Number(user.balance || 0).toFixed(2);
-      const myTx = db.transactions.filter(t => t.uid === user.uid);
+      const myTx = db.transactions.filter(t => String(t.uid) === String(user.uid));
       const container = document.getElementById('transactionList');
       if (!myTx.length) {
         container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px 0;">এখনো কোনো লেনদেন হয়নি।</div>`;
@@ -1451,7 +1463,7 @@
       if (!number || !trx) return showToast('নম্বর এবং TrxID দিন!');
       db.transactions.unshift({
         id: 'TX' + Date.now().toString().slice(-6),
-        uid: user.uid, type: 'deposit', amount, method: 'Nagad',
+        uid: String(user.uid), type: 'deposit', amount, method: 'Nagad',
         number, trx, note: `Nagad: ${number} | Trx: ${trx}`, status: 'pending', date: new Date().toLocaleString('bn-BD')
       });
       saveDB(); closeModal(); showToast('ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে!');
@@ -1489,7 +1501,7 @@
       user.balance -= amount;
       db.transactions.unshift({
         id: 'TX' + Date.now().toString().slice(-6),
-        uid: user.uid, type: 'withdraw', amount, method: 'Nagad',
+        uid: String(user.uid), type: 'withdraw', amount, method: 'Nagad',
         number, note: `Nagad Withdraw: ${number}`, status: 'pending', date: new Date().toLocaleString('bn-BD')
       });
       saveDB(); closeModal(); showToast('উইথড্র রিকোয়েস্ট পাঠানো হয়েছে!');
@@ -1503,12 +1515,12 @@
     function submitShareBalance() {
       const sender = getCurrentUser();
       if (!sender) return syncAuthGate();
-      const targetUid = document.getElementById('shareRecipientUid').value.trim().toUpperCase();
+      const targetUid = document.getElementById('shareRecipientUid').value.trim();
       const amt = Number(document.getElementById('shareAmount').value);
       if (!targetUid || amt <= 0) return showToast('প্রাপকের UID ও টাকার পরিমাণ সঠিকভাবে দিন!');
-      const recipient = db.users.find(u => u.uid.toUpperCase() === targetUid);
+      const recipient = db.users.find(u => String(u.uid) === targetUid || String(u.gameUid || '') === targetUid);
       if (!recipient) return showToast('এই UID খুঁজে পাওয়া যায়নি!');
-      if (recipient.uid === sender.uid) return showToast('নিজের UID-এ ব্যালেন্স শেয়ার করা যাবে না!');
+      if (String(recipient.uid) === String(sender.uid)) return showToast('নিজের UID-এ ব্যালেন্স শেয়ার করা যাবে না!');
       const total = amt + 5;
       if (sender.balance < total) return showToast(`পর্যাপ্ত ব্যালেন্স নেই! প্রয়োজন ৳${total}`);
 
@@ -1516,7 +1528,7 @@
       recipient.balance = Number(recipient.balance || 0) + amt;
       db.transactions.unshift({
         id: 'TX' + Date.now().toString().slice(-6),
-        uid: sender.uid, type: 'share', amount: total, method: 'Wallet',
+        uid: String(sender.uid), type: 'share', amount: total, method: 'Wallet',
         note: `শেয়ার -> ${recipient.uid} (চার্জ ৫৳)`, status: 'approved', date: new Date().toLocaleString('bn-BD')
       });
       document.getElementById('shareRecipientUid').value = '';
@@ -1537,7 +1549,7 @@
       const q = (document.getElementById('resultSearch').value || '').toLowerCase();
       const user = getCurrentUser();
       let list = (currentResultTab === 'my' && user)
-        ? db.matches.filter(m => normalizeArray(m.players).includes(user.uid))
+        ? db.matches.filter(m => normalizeArray(m.players).map(String).includes(String(user.uid)))
         : db.matches;
       if (q) list = list.filter(m => m.id.toLowerCase().includes(q) || m.title.toLowerCase().includes(q));
       const box = document.getElementById('resultsList');
@@ -1580,7 +1592,7 @@
       const box = document.getElementById('profileAllHistoryList');
       if (!user || !box) return;
 
-      let list = normalizeArray(db.transactions).filter(t => t.uid === user.uid);
+      let list = normalizeArray(db.transactions).filter(t => String(t.uid) === String(user.uid));
       if (currentHistoryFilter === 'match') {
         list = list.filter(t => t.type === 'entry' || t.type === 'win');
       } else if (currentHistoryFilter !== 'all') {
@@ -1614,22 +1626,23 @@
     function renderProfile() {
       const user = getCurrentUser();
       if (!user) return;
+      const effectiveUid = String(user.uid || user.gameUid || '');
       document.getElementById('profileAvatar').innerText = (user.name || 'U').charAt(0).toUpperCase();
       document.getElementById('profileName').innerText = user.name;
-      document.getElementById('profileUsername').innerText = '@' + user.username;
+      document.getElementById('profileGameUid').innerText = 'Game UID: ' + effectiveUid;
       document.getElementById('profilePhone').innerText = user.phone;
-      document.getElementById('profileUid').innerText = 'UID: ' + user.uid;
+      document.getElementById('profileUid').innerText = 'UID: ' + effectiveUid;
       document.getElementById('statMatches').innerText = user.matchesPlayed || 0;
       document.getElementById('statWins').innerText = user.wins || 0;
       document.getElementById('statBalance').innerText = `৳ ${formatBDT(user.balance)}`;
 
-      const refCount = Number(user.referralCount || db.users.filter(x => x.referredBy === user.uid).length || 0);
+      const refCount = Number(user.referralCount || db.users.filter(x => String(x.referredBy) === effectiveUid).length || 0);
       const refBonus = Number(user.referralBonusEarned || 0);
       document.getElementById('statReferCount').innerText = refCount;
       document.getElementById('statReferBonus').innerText = `৳ ${formatBDT(refBonus)}`;
-      document.getElementById('referLinkInput').value = buildUserReferLink(user.uid);
+      document.getElementById('referLinkInput').value = buildUserReferLink(effectiveUid);
 
-      const rooms = normalizeArray(db.roomAssignments).filter(r => r.uid === user.uid);
+      const rooms = normalizeArray(db.roomAssignments).filter(r => String(r.uid) === effectiveUid);
       const roomBox = document.getElementById('profileRoomList');
       if (!rooms.length) {
         roomBox.innerHTML = `<div style="font-size:13px; color:var(--muted);">এখনো কোনো Room ID Pass পাঠানো হয়নি।</div>`;
@@ -1724,7 +1737,7 @@
     }
 
     function getRoomAssignment(uid, matchId) {
-      return normalizeArray(db.roomAssignments).find(r => r.uid === uid && String(r.matchId) === String(matchId)) || null;
+      return normalizeArray(db.roomAssignments).find(r => String(r.uid) === String(uid) && String(r.matchId) === String(matchId)) || null;
     }
 
     function toggleRoomTargetSelection(key, checked) {
@@ -1736,7 +1749,7 @@
       if (event) event.stopPropagation();
       const entries = normalizeArray(db.joinedEntries).filter(j => String(j.matchId) === String(matchId));
       if (!entries.length) return showToast('এই ম্যাচে কোনো জয়েন ইউজার নেই!');
-      const targets = entries.map(j => ({ uid: j.uid, name: j.name, matchId: String(matchId) }));
+      const targets = entries.map(j => ({ uid: String(j.uid), name: j.name, matchId: String(matchId) }));
       targets.forEach(t => selectedRoomTargets.add(`${t.matchId}::${t.uid}`));
       openRoomSendModal(targets, `Mark All · ম্যাচ #${matchId}`);
     }
@@ -1748,7 +1761,7 @@
         g.entries.forEach(j => {
           const key = `${g.matchId}::${j.uid}`;
           if (selectedRoomTargets.size === 0 || selectedRoomTargets.has(key)) {
-            targets.push({ uid: j.uid, name: j.name, matchId: String(g.matchId) });
+            targets.push({ uid: String(j.uid), name: j.name, matchId: String(g.matchId) });
           }
         });
       });
@@ -1758,7 +1771,7 @@
 
     function openSendRoomModal(uid, matchId) {
       const existing = getRoomAssignment(uid, matchId);
-      openRoomSendModal([{ uid, name: uid, matchId: String(matchId) }], `Room ID Pass (${uid})`, existing);
+      openRoomSendModal([{ uid: String(uid), name: String(uid), matchId: String(matchId) }], `Room ID Pass (${uid})`, existing);
     }
 
     function openRoomSendModal(targets, titleText, existing) {
@@ -1798,18 +1811,18 @@
       const targetKeys = new Set(targets.map(t => `${t.matchId}::${t.uid}`));
 
       db.roomAssignments = normalizeArray(db.roomAssignments).filter(
-        r => !targetKeys.has(`${String(r.matchId)}::${r.uid}`)
+        r => !targetKeys.has(`${String(r.matchId)}::${String(r.uid)}`)
       );
 
       targets.forEach(t => {
         db.roomAssignments.unshift({
-          uid: t.uid,
+          uid: String(t.uid),
           matchId: String(t.matchId),
           roomId,
           roomPass,
           sentAt
         });
-        selectedRoomTargets.delete(`${String(t.matchId)}::${t.uid}`);
+        selectedRoomTargets.delete(`${String(t.matchId)}::${String(t.uid)}`);
       });
 
       const matchIds = new Set(targets.map(t => String(t.matchId)));
@@ -1828,15 +1841,15 @@
     }
 
     function creditWinnerPrize() {
-      const uid = document.getElementById('winUidInput').value.trim().toUpperCase();
+      const uid = document.getElementById('winUidInput').value.trim();
       const amt = Number(document.getElementById('winAmountInput').value);
-      const user = db.users.find(u => u.uid.toUpperCase() === uid);
+      const user = db.users.find(u => String(u.uid).toUpperCase() === uid.toUpperCase() || String(u.gameUid || '').toUpperCase() === uid.toUpperCase());
       if (!user || amt <= 0) return showToast('সঠিক UID ও প্রাইজ মানি দিন!');
       user.balance = Number(user.balance || 0) + amt;
       user.wins = Number(user.wins || 0) + 1;
       db.transactions.unshift({
         id: 'TX' + Date.now().toString().slice(-6),
-        uid: user.uid, type: 'win', amount: amt, method: 'Admin',
+        uid: String(user.uid), type: 'win', amount: amt, method: 'Admin',
         note: 'ম্যাচ জয়ের প্রাইজ মানি', status: 'approved', date: new Date().toLocaleString('bn-BD')
       });
       document.getElementById('winUidInput').value = '';
@@ -1857,8 +1870,8 @@
       if (panel) panel.classList.toggle('open', adminUsersPanelOpen);
       if (hint) {
         hint.textContent = adminUsersPanelOpen
-          ? 'লিস্ট খোলা আছে · নম্বর দিয়ে সার্চ ও সম্পূর্ণ এডিট'
-          : 'ক্লিক করে লিস্ট খুলুন · নম্বর দিয়ে সার্চ ও সম্পূর্ণ এডিট';
+          ? 'লিস্ট খোলা আছে · নম্বর বা UID সার্চ, এডিট ও ডিলিট'
+          : 'ক্লিক করে লিস্ট খুলুন · নম্বর বা UID সার্চ, এডিট ও ডিলিট';
       }
       if (adminUsersPanelOpen) renderAdminUserList();
     }
@@ -1952,7 +1965,7 @@
       groups.forEach(g => {
         g.entries.forEach(j => {
           totalJoined++;
-          if (rooms.some(r => r.uid === j.uid && String(r.matchId) === String(g.matchId))) {
+          if (rooms.some(r => String(r.uid) === String(j.uid) && String(r.matchId) === String(g.matchId))) {
             totalSent++;
           }
         });
@@ -1970,7 +1983,7 @@
         const catObj = CATEGORIES.find(c => c.id === g.category);
         const catLabel = catObj ? catObj.name : g.category.toUpperCase();
         const isCollapsed = collapsedAdminMatches.has(g.matchId);
-        const sentInMatch = g.entries.filter(j => rooms.some(r => r.uid === j.uid && String(r.matchId) === String(g.matchId))).length;
+        const sentInMatch = g.entries.filter(j => rooms.some(r => String(r.uid) === String(j.uid) && String(r.matchId) === String(g.matchId))).length;
 
         const entriesHtml = g.entries.length
           ? g.entries.map(j => {
@@ -1978,7 +1991,7 @@
             const tagsHtml = squad.length
               ? `<div class="player-tags">${squad.map((p, idx) => `<span class="player-tag">P${idx + 1}: ${escapeHtml(p.ign)} (${escapeHtml(p.gameUid)})</span>`).join('')}</div>`
               : '';
-            const assigned = rooms.find(r => r.uid === j.uid && String(r.matchId) === String(g.matchId));
+            const assigned = rooms.find(r => String(r.uid) === String(j.uid) && String(r.matchId) === String(g.matchId));
             const key = `${g.matchId}::${j.uid}`;
             const isChecked = selectedRoomTargets.has(key);
 
@@ -1987,7 +2000,7 @@
                 <div class="admin-player-left">
                   <input type="checkbox" class="admin-player-check" ${isChecked ? 'checked' : ''} onchange="toggleRoomTargetSelection('${key}', this.checked)" />
                   <div>
-                    <strong>${escapeHtml(j.name)} (${escapeHtml(j.uid)})</strong>
+                    <strong>${escapeHtml(j.name)} (UID: ${escapeHtml(j.uid)})</strong>
                     ${assigned ? `<span class="sent-check-badge">✅ পাঠানো হয়েছে</span>` : ''}
                     <div style="font-size:12px; color:var(--muted);">[${(j.mode || g.mode || 'solo').toUpperCase()}] · ${escapeHtml(j.joinedAt || '')}</div>
                     ${assigned ? `<div style="font-size:11px; color:#047857; font-weight:700;">Room: ${escapeHtml(assigned.roomId)} | Pass: ${escapeHtml(assigned.roomPass)}</div>` : ''}
@@ -2025,25 +2038,35 @@
     function renderAdminUserList() {
       const box = document.getElementById('adminUserList');
       if (!box) return;
-      const query = (document.getElementById('adminUserSearchInput')?.value || '').replace(/\s+/g, '').trim();
-      const filteredUsers = query
-        ? db.users.filter(u => (u.phone || '').replace(/\s+/g, '').includes(query))
+      const rawQuery = (document.getElementById('adminUserSearchInput')?.value || '').trim().toLowerCase();
+      const compactQuery = rawQuery.replace(/\s+/g, '');
+
+      const filteredUsers = compactQuery
+        ? db.users.filter(u => {
+          const phone = (u.phone || '').replace(/\s+/g, '').toLowerCase();
+          const uid = String(u.uid || '').toLowerCase();
+          const gameUid = String(u.gameUid || '').toLowerCase();
+          return phone.includes(compactQuery) || uid.includes(compactQuery) || gameUid.includes(compactQuery);
+        })
         : db.users;
 
       updateAdminPlayerCounts(filteredUsers.length);
 
       if (!filteredUsers.length) {
-        box.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:8px 0;">"${escapeHtml(query)}" নম্বরের কোনো ইউজার অ্যাকাউন্ট পাওয়া যায়নি।</div>`;
+        box.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:8px 0;">"${escapeHtml(rawQuery)}" নম্বর বা UID-এর কোনো ইউজার অ্যাকাউন্ট পাওয়া যায়নি।</div>`;
         return;
       }
 
       box.innerHTML = filteredUsers.map(u => `
         <div class="tx-item">
           <div>
-            <strong>${escapeHtml(u.name)} (${escapeHtml(u.uid)})</strong>
+            <strong>${escapeHtml(u.name)} (UID: ${escapeHtml(u.uid)})</strong>
             <div style="font-size:12px;">${escapeHtml(u.phone)} | ব্যালেন্স: ৳${formatBDT(u.balance || 0)} | Match: ${u.matchesPlayed || 0} | Win: ${u.wins || 0} | Refer: ${u.referralCount || 0}</div>
           </div>
-          <button class="btn btn-outline" style="padding:6px 10px;" onclick="openAdminEditUser('${u.uid}')">এডিট</button>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="btn btn-outline" style="padding:6px 10px;" onclick="openAdminEditUser('${u.uid}')">এডিট</button>
+            <button class="btn btn-danger" style="padding:6px 10px;" onclick="askDeleteUser('${u.uid}')">ডিলিট</button>
+          </div>
         </div>
       `).join('');
     }
@@ -2110,19 +2133,19 @@
     function approveTx(id) {
       const tx = db.transactions.find(t => t.id === id);
       if (!tx || tx.status !== 'pending') return;
-      const user = db.users.find(u => u.uid === tx.uid);
+      const user = db.users.find(u => String(u.uid) === String(tx.uid));
       if (tx.type === 'deposit' && user) {
         user.balance = Number(user.balance || 0) + Number(tx.amount);
 
         if (user.referredBy && !user.referralBonusGiven) {
-          const referrer = db.users.find(u => u.uid === user.referredBy);
+          const referrer = db.users.find(u => String(u.uid) === String(user.referredBy));
           if (referrer) {
             referrer.balance = Number(referrer.balance || 0) + REFER_BONUS_BDT;
             referrer.referralBonusEarned = Number(referrer.referralBonusEarned || 0) + REFER_BONUS_BDT;
             user.referralBonusGiven = true;
             db.transactions.unshift({
               id: 'TX' + Date.now().toString().slice(-6),
-              uid: referrer.uid, type: 'refer_bonus', amount: REFER_BONUS_BDT,
+              uid: String(referrer.uid), type: 'refer_bonus', amount: REFER_BONUS_BDT,
               method: 'Referral', note: `রেফার বোনাস (${user.uid} ডিপোজিট)`,
               status: 'approved', date: new Date().toLocaleString('bn-BD')
             });
@@ -2137,7 +2160,7 @@
     function rejectTx(id) {
       const tx = db.transactions.find(t => t.id === id);
       if (!tx || tx.status !== 'pending') return;
-      const user = db.users.find(u => u.uid === tx.uid);
+      const user = db.users.find(u => String(u.uid) === String(tx.uid));
       if (tx.type === 'withdraw' && user) user.balance = Number(user.balance || 0) + Number(tx.amount);
       tx.status = 'rejected';
       saveDB();
@@ -2174,11 +2197,11 @@
     }
 
     function openAdminEditUser(uid) {
-      const u = db.users.find(x => x.uid === uid);
+      const u = db.users.find(x => String(x.uid) === String(uid));
       if (!u) return;
-      openModal(`সম্পূর্ণ এডিট: ${escapeHtml(u.name)} (${escapeHtml(u.uid)})`, `
+      openModal(`সম্পূর্ণ এডিট: ${escapeHtml(u.name)} (UID: ${escapeHtml(u.uid)})`, `
         <div class="form-group"><label>নাম</label><input id="auName" class="form-control" value="${escapeHtml(u.name || '')}" /></div>
-        <div class="form-group"><label>ইউজারনেম</label><input id="auUsername" class="form-control" value="${escapeHtml(u.username || '')}" /></div>
+        <div class="form-group"><label>গেম UID (User UID)</label><input id="auUid" class="form-control" value="${escapeHtml(u.uid || u.gameUid || '')}" /></div>
         <div class="form-group"><label>ফোন নম্বর</label><input id="auPhone" class="form-control" value="${escapeHtml(u.phone || '')}" /></div>
         <div class="form-group"><label>পাসওয়ার্ড</label><input id="auPass" class="form-control" value="${escapeHtml(u.password || '')}" /></div>
         <div class="form-group"><label>ব্যালেন্স (৳)</label><input id="auBal" class="form-control" type="number" step="any" value="${Number(u.balance || 0)}" /></div>
@@ -2190,23 +2213,50 @@
           <div class="form-group"><label>মোট রেফার</label><input id="auRefCount" class="form-control" type="number" min="0" value="${Number(u.referralCount || 0)}" /></div>
           <div class="form-group"><label>রেফার বোনাস (৳)</label><input id="auRefBonus" class="form-control" type="number" min="0" step="any" value="${Number(u.referralBonusEarned || 0)}" /></div>
         </div>
-        <div class="form-group"><label>Referred By UID</label><input id="auRefBy" class="form-control" value="${escapeHtml(u.referredBy || '')}" placeholder="যেমন: KB-1001" /></div>
+        <div class="form-group"><label>Referred By UID</label><input id="auRefBy" class="form-control" value="${escapeHtml(u.referredBy || '')}" placeholder="রেফারারের গেম UID" /></div>
         <button class="btn btn-primary btn-full" onclick="saveAdminEditUser('${u.uid}')">সব তথ্য আপডেট করুন</button>
+        <button class="btn btn-danger btn-full" style="margin-top:8px;" onclick="askDeleteUser('${u.uid}')">🗑️ এই অ্যাকাউন্ট ডিলিট করুন</button>
       `);
     }
 
-    function saveAdminEditUser(uid) {
-      const u = db.users.find(x => x.uid === uid);
+    function saveAdminEditUser(oldUid) {
+      const u = db.users.find(x => String(x.uid) === String(oldUid));
       if (!u) return;
       const name = document.getElementById('auName').value.trim();
-      const username = document.getElementById('auUsername').value.trim().toLowerCase();
+      const newUid = document.getElementById('auUid').value.trim();
       const phone = document.getElementById('auPhone').value.trim();
       const password = document.getElementById('auPass').value.trim();
-      if (!name || !username || !phone || password.length < 4) {
-        return showToast('নাম, ইউজারনেম, ফোন ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!');
+      if (!name || !newUid || !phone || password.length < 4) {
+        return showToast('নাম, গেম UID, ফোন ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!');
       }
+      if (newUid !== String(oldUid) && db.users.some(x => String(x.uid) === newUid)) {
+        return showToast('এই UID আগেই অন্য অ্যাকাউন্টে আছে!');
+      }
+
+      if (newUid !== String(oldUid)) {
+        db.matches.forEach(m => {
+          m.players = normalizeArray(m.players).map(p => String(p) === String(oldUid) ? newUid : String(p));
+        });
+        db.joinedEntries.forEach(j => {
+          if (String(j.uid) === String(oldUid)) j.uid = newUid;
+        });
+        db.roomAssignments.forEach(r => {
+          if (String(r.uid) === String(oldUid)) r.uid = newUid;
+        });
+        db.transactions.forEach(t => {
+          if (String(t.uid) === String(oldUid)) t.uid = newUid;
+        });
+        db.users.forEach(x => {
+          if (String(x.referredBy) === String(oldUid)) x.referredBy = newUid;
+        });
+        if (localStorage.getItem(SESSION_KEY) === String(oldUid)) {
+          localStorage.setItem(SESSION_KEY, newUid);
+        }
+      }
+
       u.name = name;
-      u.username = username;
+      u.uid = newUid;
+      u.gameUid = newUid;
       u.phone = phone;
       u.password = password;
       u.balance = Number(document.getElementById('auBal').value || 0);
@@ -2214,8 +2264,40 @@
       u.wins = Math.max(0, Number(document.getElementById('auWins').value || 0));
       u.referralCount = Math.max(0, Number(document.getElementById('auRefCount').value || 0));
       u.referralBonusEarned = Math.max(0, Number(document.getElementById('auRefBonus').value || 0));
-      u.referredBy = document.getElementById('auRefBy').value.trim().toUpperCase();
+      u.referredBy = document.getElementById('auRefBy').value.trim();
+
       saveDB(); closeModal(); renderAdminUserList(); showToast('ইউজারের সব তথ্য আপডেট হয়েছে!');
+    }
+
+    function askDeleteUser(uid) {
+      if (!isAdminLoggedIn) return syncAuthGate();
+      const u = db.users.find(x => String(x.uid) === String(uid));
+      if (!u) return;
+      openModal('ইউজার অ্যাকাউন্ট ডিলিট নিশ্চিত করুন', `
+        <p style="margin-bottom:14px; font-size:14px;">আপনি কি <strong>${escapeHtml(u.name)}</strong> (UID: <strong>${escapeHtml(u.uid)}</strong>, ফোন: <strong>${escapeHtml(u.phone)}</strong>) অ্যাকাউন্টটি স্থায়ীভাবে ডিলিট করতে চান?</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn btn-outline" onclick="closeModal()">বাতিল</button>
+          <button class="btn btn-danger" onclick="deleteUserAccount('${u.uid}')">হ্যাঁ, ডিলিট করুন</button>
+        </div>
+      `);
+    }
+
+    function deleteUserAccount(uid) {
+      if (!isAdminLoggedIn) return syncAuthGate();
+      const targetUid = String(uid);
+      db.users = db.users.filter(x => String(x.uid) !== targetUid);
+      db.matches.forEach(m => {
+        m.players = normalizeArray(m.players).filter(p => String(p) !== targetUid);
+      });
+      db.joinedEntries = normalizeArray(db.joinedEntries).filter(j => String(j.uid) !== targetUid);
+      db.roomAssignments = normalizeArray(db.roomAssignments).filter(r => String(r.uid) !== targetUid);
+      db.transactions = normalizeArray(db.transactions).filter(t => String(t.uid) !== targetUid);
+      if (localStorage.getItem(SESSION_KEY) === targetUid) {
+        localStorage.removeItem(SESSION_KEY);
+      }
+
+      saveDB(); closeModal(); renderAdminUserList(); renderAdminJoinedList();
+      showToast(`ইউজার ${targetUid} ডিলিট করা হয়েছে!`);
     }
 
     function openModal(title, html) {
