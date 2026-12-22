@@ -366,7 +366,28 @@
       padding: 8px 12px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--primary-dark);
     }
 
-    /* Admin per-match join list cards */
+    /* Admin per-match join list cards + Room Pass controls */
+    .admin-room-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .admin-room-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
     .admin-match-group {
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -386,12 +407,56 @@
     }
     .admin-match-group-title { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
     .admin-match-group-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .admin-match-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .admin-match-count-pill {
       background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
       padding: 3px 9px; border-radius: 99px; white-space: nowrap;
     }
+    .admin-mark-all-btn {
+      border: none;
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .admin-match-group-body { padding: 4px 12px 8px; background: #fff; }
     .admin-match-group.collapsed .admin-match-group-body { display: none; }
+
+    .admin-player-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-player-row:last-child { border-bottom: none; }
+    .admin-player-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+    .admin-player-check { width: 17px; height: 17px; margin-top: 3px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .sent-check-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #d1fae5;
+      color: #047857;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-left: 6px;
+    }
+    .btn-room-sent {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1.5px solid #6ee7b7;
+      padding: 6px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
 
     /* Telegram Join Popup Card */
     .tg-popup-backdrop {
@@ -771,18 +836,38 @@
       </div>
     </div>
 
+    <!-- DEDICATED ROOM ID & PASSWORD SECTION (ALL MODES + ✅ + MARK ALL) -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="font-size:17px;">🎮 ম্যাচ অনুযায়ী আলাদা জয়েন লিস্ট</h3>
-        <span style="font-size:12px; color:var(--primary); font-weight:700;">+ Room Pass</span>
+        <h3 style="font-size:17px;">🔑 রুম আইডি ও পাসওয়ার্ড পাঠান</h3>
+        <span id="adminRoomSentStats" style="font-size:12px; color:#047857; font-weight:700;">✅ ০/০ পাঠানো</span>
       </div>
+
       <div class="history-filter-row" id="adminJoinFilterRow">
-        <button type="button" class="history-chip active" data-jcat="all" onclick="setAdminJoinCategory('all')">সব ম্যাচ</button>
-        <button type="button" class="history-chip" data-jcat="br" onclick="setAdminJoinCategory('br')">BR</button>
-        <button type="button" class="history-chip" data-jcat="cs" onclick="setAdminJoinCategory('cs')">CS</button>
-        <button type="button" class="history-chip" data-jcat="lonewolf" onclick="setAdminJoinCategory('lonewolf')">Lone Wolf</button>
-        <button type="button" class="history-chip" data-jcat="free" onclick="setAdminJoinCategory('free')">Free</button>
+        <button type="button" class="history-chip active" data-jcat="all" onclick="setAdminJoinCategory('all')">সব মোড</button>
+        <button type="button" class="history-chip" data-jcat="br" onclick="setAdminJoinCategory('br')">BR MATCH</button>
+        <button type="button" class="history-chip" data-jcat="survival" onclick="setAdminJoinCategory('survival')">SURVIVAL</button>
+        <button type="button" class="history-chip" data-jcat="proleague" onclick="setAdminJoinCategory('proleague')">PROLEAGUE</button>
+        <button type="button" class="history-chip" data-jcat="cs" onclick="setAdminJoinCategory('cs')">CS MATCH</button>
+        <button type="button" class="history-chip" data-jcat="katana" onclick="setAdminJoinCategory('katana')">KATANA</button>
+        <button type="button" class="history-chip" data-jcat="cs1v1" onclick="setAdminJoinCategory('cs1v1')">CS 1V1</button>
+        <button type="button" class="history-chip" data-jcat="cs2v2" onclick="setAdminJoinCategory('cs2v2')">CS 2V2</button>
+        <button type="button" class="history-chip" data-jcat="lonewolf" onclick="setAdminJoinCategory('lonewolf')">LONE WOLF</button>
+        <button type="button" class="history-chip" data-jcat="losetowin" onclick="setAdminJoinCategory('losetowin')">LOSE TO WIN</button>
+        <button type="button" class="history-chip" data-jcat="lw1v1" onclick="setAdminJoinCategory('lw1v1')">LW 1V1</button>
+        <button type="button" class="history-chip" data-jcat="free" onclick="setAdminJoinCategory('free')">FREE MATCH</button>
       </div>
+
+      <div class="admin-room-toolbar">
+        <label class="admin-room-toggle-label">
+          <input id="adminOnlyJoinedToggle" type="checkbox" onchange="renderAdminJoinedList()" />
+          <span>শুধু জয়েন করা ম্যাচ দেখুন</span>
+        </label>
+        <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="openBulkRoomModalForVisible()">
+          Mark All (সব জয়েন ইউজারকে পাঠান)
+        </button>
+      </div>
+
       <div id="adminJoinedList"></div>
     </div>
 
@@ -884,6 +969,7 @@
     let adminJoinCategory = 'all';
     let adminUsersPanelOpen = false;
     const collapsedAdminMatches = new Set();
+    const selectedRoomTargets = new Set();
     let telegramPopupShownThisSession = false;
 
     function formatBDT(val) {
@@ -1038,6 +1124,7 @@
     function logoutToGate() {
       isAdminLoggedIn = false;
       adminUsersPanelOpen = false;
+      selectedRoomTargets.clear();
       telegramPopupShownThisSession = false;
       closeTelegramPopup();
       localStorage.removeItem(SESSION_KEY);
@@ -1636,23 +1723,108 @@
       saveDB(); closeModal(); showToast('নতুন ম্যাচ যুক্ত হয়েছে!');
     }
 
+    function getRoomAssignment(uid, matchId) {
+      return normalizeArray(db.roomAssignments).find(r => r.uid === uid && String(r.matchId) === String(matchId)) || null;
+    }
+
+    function toggleRoomTargetSelection(key, checked) {
+      if (checked) selectedRoomTargets.add(key);
+      else selectedRoomTargets.delete(key);
+    }
+
+    function markAllInMatch(matchId, event) {
+      if (event) event.stopPropagation();
+      const entries = normalizeArray(db.joinedEntries).filter(j => String(j.matchId) === String(matchId));
+      if (!entries.length) return showToast('এই ম্যাচে কোনো জয়েন ইউজার নেই!');
+      const targets = entries.map(j => ({ uid: j.uid, name: j.name, matchId: String(matchId) }));
+      targets.forEach(t => selectedRoomTargets.add(`${t.matchId}::${t.uid}`));
+      openRoomSendModal(targets, `Mark All · ম্যাচ #${matchId}`);
+    }
+
+    function openBulkRoomModalForVisible() {
+      const grouped = buildGroupedMatchEntries();
+      const targets = [];
+      grouped.forEach(g => {
+        g.entries.forEach(j => {
+          const key = `${g.matchId}::${j.uid}`;
+          if (selectedRoomTargets.size === 0 || selectedRoomTargets.has(key)) {
+            targets.push({ uid: j.uid, name: j.name, matchId: String(g.matchId) });
+          }
+        });
+      });
+      if (!targets.length) return showToast('পাঠানোর মতো কোনো জয়েন ইউজার পাওয়া যায়নি!');
+      openRoomSendModal(targets, `Mark All (${targets.length} জন ইউজার)`);
+    }
+
     function openSendRoomModal(uid, matchId) {
-      openModal(`Room ID Pass পাঠান (${uid})`, `
-        <div class="form-group"><label>Match ID</label><input id="srMatchId" class="form-control" value="${matchId}" readonly /></div>
-        <div class="form-group"><label>Room ID</label><input id="srRoomId" class="form-control" placeholder="রুম আইডি লিখুন" /></div>
-        <div class="form-group"><label>Password</label><input id="srRoomPass" class="form-control" placeholder="পাসওয়ার্ড লিখুন" /></div>
-        <button class="btn btn-primary btn-full" onclick="sendRoomPass('${uid}')">পাঠিয়ে দিন</button>
+      const existing = getRoomAssignment(uid, matchId);
+      openRoomSendModal([{ uid, name: uid, matchId: String(matchId) }], `Room ID Pass (${uid})`, existing);
+    }
+
+    function openRoomSendModal(targets, titleText, existing) {
+      if (!isAdminLoggedIn) return syncAuthGate();
+      const firstMatchId = targets[0]?.matchId || '';
+      const matchObj = db.matches.find(m => String(m.id) === String(firstMatchId));
+      const defRoomId = existing?.roomId || matchObj?.roomId || '';
+      const defRoomPass = existing?.roomPass || matchObj?.roomPass || '';
+
+      window._pendingRoomTargets = targets;
+
+      const listSummary = targets.map(t => {
+        const assigned = getRoomAssignment(t.uid, t.matchId);
+        return `<span class="player-tag">#${t.matchId} · ${escapeHtml(t.uid)} ${assigned ? '✅' : ''}</span>`;
+      }).join('');
+
+      openModal(titleText, `
+        <div class="fee-notice">
+          মোট প্রাপক: <strong>${targets.length} জন</strong>
+          <div class="player-tags" style="margin-top:6px;">${listSummary}</div>
+        </div>
+        <div class="form-group"><label>Room ID (রুম নম্বর)</label><input id="srRoomId" class="form-control" value="${escapeHtml(defRoomId)}" placeholder="রুম আইডি লিখুন" /></div>
+        <div class="form-group"><label>Password (পাসওয়ার্ড)</label><input id="srRoomPass" class="form-control" value="${escapeHtml(defRoomPass)}" placeholder="পাসওয়ার্ড লিখুন" /></div>
+        <button class="btn btn-success btn-full" onclick="submitRoomPassBatch()">✅ সবাইকে পাঠিয়ে দিন</button>
       `);
     }
 
-    function sendRoomPass(uid) {
-      const matchId = document.getElementById('srMatchId').value.trim();
-      const roomId = document.getElementById('srRoomId').value.trim();
-      const roomPass = document.getElementById('srRoomPass').value.trim();
+    function submitRoomPassBatch() {
+      if (!isAdminLoggedIn) return syncAuthGate();
+      const roomId = (document.getElementById('srRoomId')?.value || '').trim();
+      const roomPass = (document.getElementById('srRoomPass')?.value || '').trim();
+      const targets = Array.isArray(window._pendingRoomTargets) ? window._pendingRoomTargets : [];
       if (!roomId || !roomPass) return showToast('Room ID ও Password লিখুন!');
-      db.roomAssignments = normalizeArray(db.roomAssignments).filter(r => !(r.uid === uid && r.matchId === matchId));
-      db.roomAssignments.unshift({ uid, matchId, roomId, roomPass, sentAt: new Date().toLocaleString('bn-BD') });
-      saveDB(); closeModal(); showToast(`${uid}-এর প্রোফাইলে Room ID Pass পাঠানো হয়েছে!`);
+      if (!targets.length) return showToast('কোনো প্রাপক নেই!');
+
+      const sentAt = new Date().toLocaleString('bn-BD');
+      const targetKeys = new Set(targets.map(t => `${t.matchId}::${t.uid}`));
+
+      db.roomAssignments = normalizeArray(db.roomAssignments).filter(
+        r => !targetKeys.has(`${String(r.matchId)}::${r.uid}`)
+      );
+
+      targets.forEach(t => {
+        db.roomAssignments.unshift({
+          uid: t.uid,
+          matchId: String(t.matchId),
+          roomId,
+          roomPass,
+          sentAt
+        });
+        selectedRoomTargets.delete(`${String(t.matchId)}::${t.uid}`);
+      });
+
+      const matchIds = new Set(targets.map(t => String(t.matchId)));
+      db.matches.forEach(m => {
+        if (matchIds.has(String(m.id))) {
+          m.roomId = roomId;
+          m.roomPass = roomPass;
+        }
+      });
+
+      window._pendingRoomTargets = [];
+      saveDB();
+      closeModal();
+      renderAdminJoinedList();
+      showToast(`✅ ${targets.length} জন ইউজারকে Room ID Pass পাঠানো হয়েছে!`);
     }
 
     function creditWinnerPrize() {
@@ -1723,38 +1895,37 @@
       }
     }
 
-    function renderAdminJoinedList() {
-      const box = document.getElementById('adminJoinedList');
-      if (!box) return;
-
+    function buildGroupedMatchEntries() {
       const joined = normalizeArray(db.joinedEntries);
       const matchMap = new Map();
-      db.matches.forEach(m => matchMap.set(m.id, m));
+      db.matches.forEach(m => matchMap.set(String(m.id), m));
 
       const grouped = new Map();
       db.matches.forEach(m => {
-        grouped.set(m.id, {
-          matchId: m.id,
+        const mid = String(m.id);
+        grouped.set(mid, {
+          matchId: mid,
           category: m.category || 'other',
-          title: m.title || `Match #${m.id}`,
+          title: m.title || `Match #${mid}`,
           mode: detectMatchMode(m),
           entries: []
         });
       });
 
       joined.forEach(j => {
-        const m = matchMap.get(j.matchId);
+        const mid = String(j.matchId);
+        const m = matchMap.get(mid);
         const cat = (m && m.category) || j.category || 'other';
-        if (!grouped.has(j.matchId)) {
-          grouped.set(j.matchId, {
-            matchId: j.matchId,
+        if (!grouped.has(mid)) {
+          grouped.set(mid, {
+            matchId: mid,
             category: cat,
-            title: (m && m.title) || j.matchTitle || `Match #${j.matchId}`,
+            title: (m && m.title) || j.matchTitle || `Match #${mid}`,
             mode: (m && detectMatchMode(m)) || j.mode || 'solo',
             entries: []
           });
         }
-        grouped.get(j.matchId).entries.push(j);
+        grouped.get(mid).entries.push(j);
       });
 
       let groups = Array.from(grouped.values());
@@ -1762,8 +1933,36 @@
         groups = groups.filter(g => g.category === adminJoinCategory);
       }
 
+      const onlyJoined = !!document.getElementById('adminOnlyJoinedToggle')?.checked;
+      if (onlyJoined) {
+        groups = groups.filter(g => g.entries.length > 0);
+      }
+      return groups;
+    }
+
+    function renderAdminJoinedList() {
+      const box = document.getElementById('adminJoinedList');
+      if (!box) return;
+
+      const groups = buildGroupedMatchEntries();
+      const rooms = normalizeArray(db.roomAssignments);
+
+      let totalJoined = 0;
+      let totalSent = 0;
+      groups.forEach(g => {
+        g.entries.forEach(j => {
+          totalJoined++;
+          if (rooms.some(r => r.uid === j.uid && String(r.matchId) === String(g.matchId))) {
+            totalSent++;
+          }
+        });
+      });
+
+      const statsEl = document.getElementById('adminRoomSentStats');
+      if (statsEl) statsEl.textContent = `✅ ${totalSent}/${totalJoined} পাঠানো`;
+
       if (!groups.length) {
-        box.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:8px 0;">এই ক্যাটাগরিতে কোনো ম্যাচ পাওয়া যায়নি।</div>`;
+        box.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:8px 0;">এই মোডে কোনো ম্যাচ বা জয়েন ইউজার পাওয়া যায়নি।</div>`;
         return;
       }
 
@@ -1771,21 +1970,33 @@
         const catObj = CATEGORIES.find(c => c.id === g.category);
         const catLabel = catObj ? catObj.name : g.category.toUpperCase();
         const isCollapsed = collapsedAdminMatches.has(g.matchId);
+        const sentInMatch = g.entries.filter(j => rooms.some(r => r.uid === j.uid && String(r.matchId) === String(g.matchId))).length;
 
         const entriesHtml = g.entries.length
           ? g.entries.map(j => {
             const squad = normalizeArray(j.squadPlayers);
             const tagsHtml = squad.length
-              ? `<div class="player-tags">${squad.map((p, idx) => `<span class="player-tag">P${idx + 1}: ${p.ign} (${p.gameUid})</span>`).join('')}</div>`
+              ? `<div class="player-tags">${squad.map((p, idx) => `<span class="player-tag">P${idx + 1}: ${escapeHtml(p.ign)} (${escapeHtml(p.gameUid)})</span>`).join('')}</div>`
               : '';
+            const assigned = rooms.find(r => r.uid === j.uid && String(r.matchId) === String(g.matchId));
+            const key = `${g.matchId}::${j.uid}`;
+            const isChecked = selectedRoomTargets.has(key);
+
             return `
-              <div class="tx-item">
-                <div>
-                  <strong>${j.name} (${j.uid})</strong>
-                  <div style="font-size:12px; color:var(--muted);">[${(j.mode || g.mode || 'solo').toUpperCase()}] · ${j.joinedAt || ''}</div>
-                  ${tagsHtml}
+              <div class="admin-player-row">
+                <div class="admin-player-left">
+                  <input type="checkbox" class="admin-player-check" ${isChecked ? 'checked' : ''} onchange="toggleRoomTargetSelection('${key}', this.checked)" />
+                  <div>
+                    <strong>${escapeHtml(j.name)} (${escapeHtml(j.uid)})</strong>
+                    ${assigned ? `<span class="sent-check-badge">✅ পাঠানো হয়েছে</span>` : ''}
+                    <div style="font-size:12px; color:var(--muted);">[${(j.mode || g.mode || 'solo').toUpperCase()}] · ${escapeHtml(j.joinedAt || '')}</div>
+                    ${assigned ? `<div style="font-size:11px; color:#047857; font-weight:700;">Room: ${escapeHtml(assigned.roomId)} | Pass: ${escapeHtml(assigned.roomPass)}</div>` : ''}
+                    ${tagsHtml}
+                  </div>
                 </div>
-                <button class="btn btn-primary" style="padding:6px 10px;" onclick="openSendRoomModal('${j.uid}','${g.matchId}')">Room Pass</button>
+                <button class="btn ${assigned ? 'btn-room-sent' : 'btn-primary'}" style="padding:6px 10px;" onclick="openSendRoomModal('${j.uid}','${g.matchId}')">
+                  ${assigned ? '✅ Room Pass' : 'Room Pass'}
+                </button>
               </div>
             `;
           }).join('')
@@ -1795,10 +2006,13 @@
           <div id="adminMatchGroup_${g.matchId}" class="admin-match-group ${isCollapsed ? 'collapsed' : ''}">
             <div class="admin-match-group-head" onclick="toggleAdminMatchGroup('${g.matchId}')">
               <div>
-                <div class="admin-match-group-title">#${g.matchId} · ${g.title}</div>
-                <div class="admin-match-group-meta">${catLabel} · ${g.mode.toUpperCase()}</div>
+                <div class="admin-match-group-title">#${g.matchId} · ${escapeHtml(g.title)}</div>
+                <div class="admin-match-group-meta">${catLabel} · ${g.mode.toUpperCase()} · ✅ ${sentInMatch}/${g.entries.length}</div>
               </div>
-              <span class="admin-match-count-pill">${g.entries.length} জন</span>
+              <div class="admin-match-head-right">
+                ${g.entries.length ? `<button type="button" class="admin-mark-all-btn" onclick="markAllInMatch('${g.matchId}', event)">Mark All</button>` : ''}
+                <span class="admin-match-count-pill">${g.entries.length} জন</span>
+              </div>
             </div>
             <div class="admin-match-group-body">
               ${entriesHtml}
