@@ -1446,7 +1446,7 @@
         <div class="form-group">
           <label>Transaction ID (TrxID)</label>
           <input id="depTrx" class="form-control" type="text" placeholder="ট্রানজেকশন আইডি লিখুন" />
-          <div class="modal-hint">টাকা পাঠানোর পর সঠিক TrxID দিলে অ্যাডমিন দ্রুত অ্যাপ্রুভ করবেন।</div>
+          <div class="modal-hint">একই TrxID ১ বারের বেশি ব্যবহার করা যাবে না।</div>
         </div>
 
         <button class="btn btn-nagad btn-full" onclick="submitDeposit()">ডিপোজিট রিকোয়েস্ট পাঠান</button>
@@ -1459,12 +1459,33 @@
       const amount = Number(document.getElementById('depAmount').value);
       const number = document.getElementById('depNumber').value.trim();
       const trx = document.getElementById('depTrx').value.trim();
+      const normalizedTrx = trx.replace(/\s+/g, '').toLowerCase();
+
       if (amount < MIN_TRANSACTION_BDT) return showToast(`সর্বনিম্ন ডিপোজিট ${MIN_TRANSACTION_BDT} টাকা!`);
       if (!number || !trx) return showToast('নম্বর এবং TrxID দিন!');
+
+      // ডুপ্লিকেট TrxID চেক (একই ট্রানজেকশন আইডি ১ বারের বেশি দেওয়া যাবে না)
+      const isDuplicateTrx = normalizeArray(db.transactions).some(t => {
+        if (t.type !== 'deposit') return false;
+        const existingTrx = String(t.trx || '').replace(/\s+/g, '').toLowerCase();
+        return existingTrx && existingTrx === normalizedTrx;
+      });
+
+      if (isDuplicateTrx) {
+        return showToast('এই Transaction ID (TrxID) আগেই ব্যবহার করা হয়েছে! একই ট্রানজেকশন দ্বিতীয়বার দেওয়া যাবে না।');
+      }
+
       db.transactions.unshift({
         id: 'TX' + Date.now().toString().slice(-6),
-        uid: String(user.uid), type: 'deposit', amount, method: 'Nagad',
-        number, trx, note: `Nagad: ${number} | Trx: ${trx}`, status: 'pending', date: new Date().toLocaleString('bn-BD')
+        uid: String(user.uid),
+        type: 'deposit',
+        amount,
+        method: 'Nagad',
+        number,
+        trx: trx.toUpperCase(),
+        note: `Nagad: ${number} | Trx: ${trx.toUpperCase()}`,
+        status: 'pending',
+        date: new Date().toLocaleString('bn-BD')
       });
       saveDB(); closeModal(); showToast('ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে!');
     }
