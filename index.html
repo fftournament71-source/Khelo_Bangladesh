@@ -141,12 +141,6 @@
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-name { font-size: 19px; font-weight: 700; color: var(--primary-dark); }
     .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .install-pill-btn {
-      border: none; border-radius: 99px; padding: 7px 12px;
-      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(16,185,129,0.25);
-    }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
       background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--primary); font-size: 18px;
@@ -316,7 +310,29 @@
       display: inline-block; background: var(--primary-soft); color: var(--primary-dark);
       padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; margin: 6px 0 12px;
     }
-    .profile-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; }
+    .profile-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 10px; }
+    .profile-install-wrap { padding: 0 16px 16px; }
+    .profile-install-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+    .profile-install-btn.installed {
+      background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+      box-shadow: none;
+    }
+    .profile-install-sub { font-size: 12px; opacity: 0.92; font-weight: 600; }
     .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
     .profile-stats div { padding: 14px 6px; border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
     .profile-stats div:last-child { border-right: none; background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%); }
@@ -624,7 +640,6 @@
       <div class="brand-name">খেলো বাংলাদেশ</div>
     </div>
     <div class="topbar-actions">
-      <button id="installAppBtn" class="install-pill-btn" style="display:none;" onclick="triggerInstallApp()">⬇ Install</button>
       <button class="icon-btn" title="প্রোফাইল" onclick="switchTab('profile')">👤</button>
     </div>
   </header>
@@ -737,6 +752,12 @@
       <div class="profile-btn-row">
         <button class="btn btn-outline" onclick="openEditInfoModal()">✏️ Edit Info</button>
         <button class="btn btn-outline" onclick="openChangePassModal()">🔑 Change Password</button>
+      </div>
+      <div class="profile-install-wrap">
+        <button id="profileInstallBtn" type="button" class="profile-install-btn" onclick="handleProfileInstallClick()">
+          <span>📲 Install app</span>
+          <span id="profileInstallStatus" class="profile-install-sub">ডাউনলোড ও ইনস্টল</span>
+        </button>
       </div>
       <div class="profile-stats">
         <div><strong id="statMatches">0</strong><span>মোট খেলা ম্যাচ</span></div>
@@ -927,6 +948,7 @@
   <script>
     const NAGAD_NUMBER = '01773170184';
     const TELEGRAM_GROUP_URL = 'https://t.me/+YWeXF2QBASVkYTZl';
+    const APK_DOWNLOAD_URL = ''; // ঐচ্ছিক: সরাসরি .apk লিংক থাকলে এখানে দিন
     const ADMIN_EMAIL = 'mrajuan203@gmail.com';
     const ADMIN_PASS = 'Robiul11554';
     const SESSION_KEY = 'khelo_bd_session_uid';
@@ -982,32 +1004,66 @@
     let telegramPopupShownThisSession = false;
     let deferredInstallPrompt = null;
 
-    /* PWA Install Prompt & Service Worker Registration */
+    /* PWA Install Prompt & Profile Install Handler */
+    function isAppInstalled() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function updateProfileInstallUI() {
+      const btn = document.getElementById('profileInstallBtn');
+      const status = document.getElementById('profileInstallStatus');
+      if (!btn || !status) return;
+      if (isAppInstalled()) {
+        btn.classList.add('installed');
+        status.textContent = 'ইনস্টল করা আছে ✓';
+      } else if (deferredInstallPrompt) {
+        btn.classList.remove('installed');
+        status.textContent = 'এখনই ইনস্টল করুন';
+      } else {
+        btn.classList.remove('installed');
+        status.textContent = 'ডাউনলোড ও ইনস্টল';
+      }
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.style.display = 'inline-flex';
+      updateProfileInstallUI();
     });
 
-    async function triggerInstallApp() {
-      if (!deferredInstallPrompt) {
-        return showToast('Chrome মেনু (⋮) থেকে Add to Home screen / Install app চাপুন।');
+    async function handleProfileInstallClick() {
+      if (isAppInstalled()) {
+        return showToast('খেলো বাংলাদেশ অ্যাপ ইতিমধ্যে ফোনে ইনস্টল করা আছে!');
       }
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        showToast('অ্যাপ ইনস্টল শুরু হয়েছে!');
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('অ্যাপ ডাউনলোড ও ইনস্টল শুরু হয়েছে!');
+        }
+        deferredInstallPrompt = null;
+        updateProfileInstallUI();
+        return;
       }
-      deferredInstallPrompt = null;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.style.display = 'none';
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const apkBtnHtml = APK_DOWNLOAD_URL
+        ? `<a class="btn btn-success btn-full" style="margin-bottom:8px;" href="${escapeHtml(APK_DOWNLOAD_URL)}" download>⬇ APK ডাউনলোড করুন</a>`
+        : '';
+      openModal('Install app · খেলো বাংলাদেশ', `
+        ${apkBtnHtml}
+        <div class="fee-notice" style="margin-bottom:12px;">
+          ${isIOS
+            ? 'Safari-তে নিচের <strong>Share</strong> বাটনে চাপুন, তারপর <strong>Add to Home Screen</strong> সিলেক্ট করুন।'
+            : 'Chrome ব্রাউজারের উপরে ডানদিকের <strong>⋮ (Three dots)</strong> মেনুতে চাপুন, তারপর <strong>Install app</strong> অথবা <strong>Add to Home screen</strong> সিলেক্ট করুন।'
+          }
+        </div>
+        <button class="btn btn-primary btn-full" onclick="closeModal()">ঠিক আছে</button>
+      `);
     }
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.style.display = 'none';
+      updateProfileInstallUI();
       showToast('খেলো বাংলাদেশ অ্যাপ ইনস্টল সম্পন্ন হয়েছে!');
     });
 
@@ -1512,7 +1568,6 @@
       if (amount < MIN_TRANSACTION_BDT) return showToast(`সর্বনিম্ন ডিপোজিট ${MIN_TRANSACTION_BDT} টাকা!`);
       if (!number || !trx) return showToast('নম্বর এবং TrxID দিন!');
 
-      // ডুপ্লিকেট TrxID চেক (একই ট্রানজেকশন আইডি ১ বারের বেশি দেওয়া যাবে না)
       const isDuplicateTrx = normalizeArray(db.transactions).some(t => {
         if (t.type !== 'deposit') return false;
         const existingTrx = String(t.trx || '').replace(/\s+/g, '').toLowerCase();
@@ -1704,6 +1759,7 @@
       document.getElementById('statMatches').innerText = user.matchesPlayed || 0;
       document.getElementById('statWins').innerText = user.wins || 0;
       document.getElementById('statBalance').innerText = `৳ ${formatBDT(user.balance)}`;
+      updateProfileInstallUI();
 
       const refCount = Number(user.referralCount || db.users.filter(x => String(x.referredBy) === effectiveUid).length || 0);
       const refBonus = Number(user.referralBonusEarned || 0);
